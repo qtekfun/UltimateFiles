@@ -8,4 +8,6 @@ data class ClipboardState(
     val operation: OperationType,
     val sourcePath: String,
     val items: List<FileItem>,
+    /** Files another app handed over, waiting in the cache to be saved in a folder of the user's choice. */
+    val incoming: Boolean = false,
 )

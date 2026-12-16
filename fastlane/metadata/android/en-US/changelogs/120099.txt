@@ -1,0 +1,2 @@
+- Save files from other apps: share or open a file (an e-mail attachment, say) with UltimateFiles, pick a folder and tap "Save here"
+- Building the same source twice now gives the same release APK

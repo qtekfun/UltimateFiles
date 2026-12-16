@@ -3,6 +3,10 @@ package com.qtekfun.ultimatefiles.data.system
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import com.qtekfun.ultimatefiles.core.model.FileItem
+import com.qtekfun.ultimatefiles.core.util.MimeTypes
+import com.qtekfun.ultimatefiles.domain.clipboard.ClipboardManager
 import com.qtekfun.ultimatefiles.domain.usecase.ArchiveFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,27 +17,52 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
+/** What the app shows for files another app handed over. */
+sealed interface Incoming {
+    /** An archive opened with UltimateFiles: shown as a folder. */
+    data class Browse(val path: String) : Incoming
+
+    /** Files to keep: they wait on the clipboard until the user picks a folder. */
+    data object Save : Incoming
+}
+
 /**
- * Archives other apps hand to UltimateFiles ("open with"). Another app's `content://` URI is only readable through
- * the resolver, so the archive is copied to the cache and then browsed like any local file.
+ * Files other apps hand to UltimateFiles ("open with" or "share"). Another app's `content://` URI is only readable
+ * through the resolver, and only for a while, so each file is copied to the cache first. An opened archive is then
+ * browsed like any local file; any other file waits on the clipboard to be saved in the folder the user chooses.
  */
-class IncomingFiles(private val context: Context) {
-    private val _pending = MutableStateFlow<String?>(null)
+class IncomingFiles(
+    private val context: Context,
+    private val clipboard: ClipboardManager,
+) {
+    private val _pending = MutableStateFlow<Incoming?>(null)
 
-    /** Local path of an archive that arrived and has not been shown yet. */
-    val pending: StateFlow<String?> = _pending.asStateFlow()
+    /** Files that arrived and have not been shown yet. */
+    val pending: StateFlow<Incoming?> = _pending.asStateFlow()
 
-    suspend fun accept(uri: Uri): Result<Unit> = withContext(Dispatchers.IO) {
+    /** An archive opened here is browsed; anything else, or a share, is offered for saving. */
+    suspend fun accept(uris: List<Uri>, browseArchives: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            val name = withExtension(displayName(uri), context.contentResolver.getType(uri))
-            if (ArchiveFormat.of(name) == null) throw IOException("Not an archive: $name")
+            if (uris.isEmpty()) throw IOException("Nothing to save")
             val root = File(context.cacheDir, "incoming").apply { mkdirs() }
             val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
             root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
-            val target = File(File(root, UUID.randomUUID().toString()).apply { mkdirs() }, name)
-            val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot read $uri")
-            input.use { source -> target.outputStream().use { source.copyTo(it) } }
-            _pending.value = target.path
+            val folder = File(root, UUID.randomUUID().toString()).apply { mkdirs() }
+            val names = mutableSetOf<String>()
+            val files = uris.map { uri ->
+                val name = unique(withExtension(displayName(uri), context.contentResolver.getType(uri)), names)
+                val target = File(folder, name)
+                val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot read $uri")
+                input.use { source -> target.outputStream().use { source.copyTo(it) } }
+                target
+            }
+            val single = files.singleOrNull()
+            if (browseArchives && single != null && ArchiveFormat.of(single.name) != null) {
+                _pending.value = Incoming.Browse(single.path)
+            } else {
+                clipboard.save(folder.path, files.map { it.toItem() })
+                _pending.value = Incoming.Save
+            }
             Result.success(Unit)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -46,26 +75,43 @@ class IncomingFiles(private val context: Context) {
         _pending.value = null
     }
 
+    private fun File.toItem() = FileItem(path, name, false, length(), lastModified(), MimeTypes.fromName(name))
+
+    /** Two shared files may carry the same name; the second gets a number so neither overwrites the other. */
+    private fun unique(name: String, taken: MutableSet<String>): String {
+        var candidate = name
+        var n = 2
+        while (!taken.add(candidate)) {
+            val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+            candidate = "${name.substring(0, dot)} ($n)${name.substring(dot)}"
+            n++
+        }
+        return candidate
+    }
+
     private fun displayName(uri: Uri): String {
         if (uri.scheme == "content") {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0)?.takeIf { it.isNotBlank() }?.let { return it.substringAfterLast('/') }
+            runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0)?.takeIf { it.isNotBlank() }?.let { return it.substringAfterLast('/') }
+                }
             }
         }
-        return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "archive"
+        return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "file"
     }
 
     /** Apps often send a name without a usable extension; the MIME type then says what it is. */
     private fun withExtension(name: String, mime: String?): String {
-        if (ArchiveFormat.of(name) != null) return name
-        val extension = when (mime?.lowercase()) {
+        val archive = when (mime?.lowercase()) {
             "application/zip", "application/x-zip-compressed" -> ".zip"
             "application/x-7z-compressed" -> ".7z"
             "application/x-tar" -> ".tar"
             "application/gzip", "application/x-gzip", "application/x-gtar", "application/x-compressed-tar" -> ".tar.gz"
-            else -> return name
+            else -> null
         }
-        return name + extension
+        if (archive != null) return if (ArchiveFormat.of(name) != null) name else name + archive
+        if (name.contains('.') || mime == null) return name
+        return MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.let { "$name.$it" } ?: name
     }
 
     private companion object {

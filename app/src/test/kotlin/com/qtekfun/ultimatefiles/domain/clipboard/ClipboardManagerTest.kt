@@ -33,4 +33,14 @@ class ClipboardManagerTest {
         clipboard.clear()
         assertNull(clipboard.state.value)
     }
+
+    @Test
+    fun `received files are moved out of the cache and marked as incoming`() {
+        val clipboard = ClipboardManager()
+        clipboard.save("/cache/incoming/x", listOf(item))
+        assertEquals(OperationType.CUT, clipboard.state.value?.operation)
+        assertEquals(true, clipboard.state.value?.incoming)
+        clipboard.copy("/a", listOf(item))
+        assertEquals(false, clipboard.state.value?.incoming)
+    }
 }

@@ -1,6 +1,8 @@
 package com.qtekfun.ultimatefiles
 
 import android.content.Intent
+import android.net.Uri
+import androidx.core.content.IntentCompat
 import android.graphics.Color
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -39,15 +41,30 @@ class MainActivity : ComponentActivity() {
         handleIncoming(intent)
     }
 
-    /** "Open with UltimateFiles" on an archive from another app: it is copied here and shown as a folder. */
+    /**
+     * "Open with" or "Share" from another app (an e-mail attachment, say): an archive opened here is shown as a
+     * folder; any other file is offered for saving in the folder the user picks.
+     */
     private fun handleIncoming(intent: Intent?) {
-        val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return
+        intent ?: return
+        val view = intent.action == Intent.ACTION_VIEW
+        val uris = when (intent.action) {
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
+            Intent.ACTION_SEND -> listOfNotNull(intent.streamExtra())
+            Intent.ACTION_SEND_MULTIPLE -> intent.streamsExtra()
+            else -> return
+        }
         lifecycleScope.launch {
-            KoinPlatform.getKoin().get<IncomingFiles>().accept(uri).onFailure {
+            KoinPlatform.getKoin().get<IncomingFiles>().accept(uris, browseArchives = view).onFailure {
                 Toast.makeText(this@MainActivity, getString(R.string.incoming_failed, it.message.orEmpty()), Toast.LENGTH_LONG).show()
             }
         }
     }
+
+    private fun Intent.streamExtra(): Uri? = IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
+
+    private fun Intent.streamsExtra(): List<Uri> =
+        IntentCompat.getParcelableArrayListExtra(this, Intent.EXTRA_STREAM, Uri::class.java).orEmpty().filterNotNull()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

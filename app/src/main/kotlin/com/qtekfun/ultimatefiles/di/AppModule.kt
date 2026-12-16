@@ -105,7 +105,7 @@ val appModule = module {
         WebDavAccountService(accounts = get(), client = get(), onAccountChanged = { scope.get<WebDavFileSystemRepository>().forget(it) })
     }
     single { SshConnector() }
-    single { IncomingFiles(androidContext()) }
+    single { IncomingFiles(androidContext(), get()) }
     single { SftpFileSystemRepository(accounts = get(), connector = get()) }
     single {
         val scope = this
