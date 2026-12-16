@@ -16,6 +16,11 @@ class ClipboardManager {
 
     fun cut(sourcePath: String, items: List<FileItem>) = put(OperationType.CUT, sourcePath, items)
 
+    /** Files received from another app are moved out of the cache into the folder where the user pastes them. */
+    fun save(sourcePath: String, items: List<FileItem>) {
+        _state.value = if (items.isEmpty()) null else ClipboardState(OperationType.CUT, sourcePath, items, incoming = true)
+    }
+
     fun clear() {
         _state.value = null
     }

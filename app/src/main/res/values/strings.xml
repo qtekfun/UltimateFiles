@@ -48,6 +48,8 @@
     <string name="clipboard_copy_summary">Clipboard: %1$d to copy</string>
     <string name="clipboard_move_summary">Clipboard: %1$d to move</string>
     <string name="action_paste_here">Paste here</string>
+    <string name="clipboard_save_summary">Clipboard: %1$d to save</string>
+    <string name="action_save_here">Save here</string>
     <string name="action_cancel">Cancel</string>
     <string name="conflict_title">Name conflict</string>
     <string name="conflict_message">\"%1$s\" already exists in the destination.</string>
@@ -96,7 +98,8 @@
     <string name="permission_not_granted">Not granted</string>
     <string name="permission_change">Change</string>
     <string name="permission_allow">Allow</string>
-    <string name="incoming_failed">Could not open the archive: %1$s</string>
+    <string name="incoming_failed">Could not receive the file: %1$s</string>
+    <string name="incoming_save_label">Save to UltimateFiles</string>
     <string name="error_archive_open">Copy the file out of the archive to open it.</string>
     <string name="error_open_failed">Could not open the file: %1$s</string>
     <string name="error_no_app">No app can open this file</string>

@@ -82,6 +82,7 @@ import com.qtekfun.ultimatefiles.ui.settings.SettingsScreen
 import com.qtekfun.ultimatefiles.ui.settings.SettingsViewModel
 import kotlinx.coroutines.launch
 import org.koin.core.parameter.parametersOf
+import com.qtekfun.ultimatefiles.data.system.Incoming
 import com.qtekfun.ultimatefiles.data.system.IncomingFiles
 import com.qtekfun.ultimatefiles.domain.usecase.ArchivePaths
 import org.koin.mp.KoinPlatform
@@ -205,13 +206,13 @@ fun MainScreen() {
         scope.launch { drawerState.close() }
     }
 
-    // An archive another app sent here opens as a folder in the active panel.
+    // An archive another app opened here shows as a folder; other files wait on the paste bar to be saved.
     val incomingFiles = remember { koin.get<IncomingFiles>() }
     val incoming by incomingFiles.pending.collectAsStateWithLifecycle()
     LaunchedEffect(incoming) {
-        incoming?.let { path ->
+        incoming?.let { arrived ->
             screen = AppScreen.BROWSER
-            openInActivePanel(ArchivePaths.rootOf(path))
+            if (arrived is Incoming.Browse) openInActivePanel(ArchivePaths.rootOf(arrived.path))
             incomingFiles.consume()
         }
     }

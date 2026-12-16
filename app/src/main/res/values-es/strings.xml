@@ -48,6 +48,8 @@
     <string name="clipboard_copy_summary">Portapapeles: %1$d para copiar</string>
     <string name="clipboard_move_summary">Portapapeles: %1$d para mover</string>
     <string name="action_paste_here">Pegar aquí</string>
+    <string name="clipboard_save_summary">Portapapeles: %1$d para guardar</string>
+    <string name="action_save_here">Guardar aquí</string>
     <string name="action_cancel">Cancelar</string>
     <string name="conflict_title">Conflicto de nombres</string>
     <string name="conflict_message">\"%1$s\" ya existe en el destino.</string>
@@ -96,7 +98,8 @@
     <string name="permission_not_granted">No concedido</string>
     <string name="permission_change">Cambiar</string>
     <string name="permission_allow">Permitir</string>
-    <string name="incoming_failed">No se pudo abrir el archivo comprimido: %1$s</string>
+    <string name="incoming_failed">No se pudo recibir el fichero: %1$s</string>
+    <string name="incoming_save_label">Guardar en UltimateFiles</string>
     <string name="error_archive_open">Copia el archivo fuera del comprimido para abrirlo.</string>
     <string name="error_open_failed">No se pudo abrir el archivo: %1$s</string>
     <string name="error_no_app">Ninguna app puede abrir este archivo</string>

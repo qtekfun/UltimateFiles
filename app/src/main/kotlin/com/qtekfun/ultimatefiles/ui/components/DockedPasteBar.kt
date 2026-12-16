@@ -31,7 +31,7 @@ fun DockedPasteBar(
     modifier: Modifier = Modifier,
 ) {
     if (clipboard == null) return
-    val summary = when (clipboard.operation) {
+    val summary = if (clipboard.incoming) R.string.clipboard_save_summary else when (clipboard.operation) {
         OperationType.COPY -> R.string.clipboard_copy_summary
         OperationType.CUT -> R.string.clipboard_move_summary
         else -> R.string.clipboard_copy_summary
@@ -48,7 +48,7 @@ fun DockedPasteBar(
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
-            Button(onClick = onPaste) { Text(stringResource(R.string.action_paste_here)) }
+            Button(onClick = onPaste) { Text(stringResource(if (clipboard.incoming) R.string.action_save_here else R.string.action_paste_here)) }
         }
     }
 }
