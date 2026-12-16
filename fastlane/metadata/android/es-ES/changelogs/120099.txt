@@ -1,0 +1,2 @@
+- Guarda ficheros de otras apps: comparte o abre un fichero (un adjunto de correo, por ejemplo) con UltimateFiles, elige carpeta y pulsa "Guardar aquí"
+- Compilar dos veces el mismo código da ahora el mismo APK de release

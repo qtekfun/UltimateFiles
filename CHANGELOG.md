@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-16
+
+### Added
+- Save files from other apps: share a file, or open it (an e-mail attachment, say), with UltimateFiles, go to a folder and tap "Save here".
+
 ### Fixed
 - Building the same source twice now gives the same release APK.
 
