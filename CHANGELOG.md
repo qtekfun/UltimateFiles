@@ -4,6 +4,8 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-25
+
 ### Changed
 - New app icon: two folders, one for each panel, on a darker green. Themed icons get their own version.
 
