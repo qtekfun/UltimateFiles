@@ -27,11 +27,10 @@ import com.qtekfun.ultimatefiles.domain.usecase.BuildBreadcrumbUseCase
 import com.qtekfun.ultimatefiles.domain.usecase.DeleteUseCase
 import com.qtekfun.ultimatefiles.domain.usecase.HashCalcUseCase
 import com.qtekfun.ultimatefiles.domain.usecase.TransferEngine
+import com.qtekfun.ultimatefiles.ui.cancelAndWait
 import com.qtekfun.ultimatefiles.ui.dualpanel.DragDropState
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -141,8 +140,7 @@ class BrowserViewModelTest {
 
     @After
     fun tearDown() {
-        // The view model's coroutines resume on IO threads; one still running after resetMain() would fail the next test.
-        viewModel.viewModelScope.cancel()
+        viewModel.cancelAndWait()
         Dispatchers.resetMain()
     }
 
@@ -401,7 +399,7 @@ class BrowserViewModelTest {
             assertEquals("dav://nas/Photos", notice.retryPath)
             assertEquals(com.qtekfun.ultimatefiles.core.model.ConnectionProblemKind.NO_RESPONSE, health.problems.value["nas"]?.kind)
         } finally {
-            vm.viewModelScope.cancel()
+            vm.cancelAndWait()
         }
     }
 
@@ -415,7 +413,7 @@ class BrowserViewModelTest {
             assertTrue(seen.none { it is BrowserEffect.ConnectionNotice })
             assertTrue(health.problems.value.isEmpty())
         } finally {
-            vm.viewModelScope.cancel()
+            vm.cancelAndWait()
         }
     }
 
@@ -435,7 +433,7 @@ class BrowserViewModelTest {
             assertEquals(1, top.filterIsInstance<BrowserEffect.ConnectionNotice>().size)
             assertEquals(com.qtekfun.ultimatefiles.core.model.ConnectionProblemKind.NOT_FOUND, health.problems.value["nas"]?.kind)
         } finally {
-            vm.viewModelScope.cancel()
+            vm.cancelAndWait()
         }
     }
 
@@ -450,7 +448,7 @@ class BrowserViewModelTest {
             assertTrue(seen.none { it is BrowserEffect.ConnectionNotice })
             assertTrue("the account works again", health.problems.value.isEmpty())
         } finally {
-            vm.viewModelScope.cancel()
+            vm.cancelAndWait()
         }
     }
 }

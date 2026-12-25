@@ -2,6 +2,7 @@ package com.qtekfun.ultimatefiles.ui.viewer
 
 import com.qtekfun.ultimatefiles.data.repository.FileDraftStore
 import com.qtekfun.ultimatefiles.data.repository.LocalFileSystemRepository
+import com.qtekfun.ultimatefiles.ui.cancelAndWait
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,17 +26,22 @@ class TextEditorViewModelTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private val created = mutableListOf<TextEditorViewModel>()
+
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        created.forEach { it.cancelAndWait() }
+        Dispatchers.resetMain()
+    }
 
     private fun editor(path: String) = TextEditorViewModel(
         LocalFileSystemRepository(folder.root, "test", mimeOf = { null }),
         path,
         FileDraftStore(File(folder.root, "drafts")),
-    )
+    ).also { created += it }
 
     @Test
     fun unsavedTextSurvivesTheEditorBeingDestroyed() = runBlocking {
