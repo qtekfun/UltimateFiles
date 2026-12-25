@@ -1,11 +1,10 @@
 package com.qtekfun.ultimatefiles.ui.analysis
 
-import androidx.lifecycle.viewModelScope
 import com.qtekfun.ultimatefiles.data.repository.LocalFileSystemRepository
 import com.qtekfun.ultimatefiles.domain.usecase.SizeAnalyzer
+import com.qtekfun.ultimatefiles.ui.cancelAndWait
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -40,8 +39,7 @@ class SizeAnalysisViewModelTest {
 
     @After
     fun tearDown() {
-        // Its coroutines resume on IO threads; one still running after resetMain() would fail the next test.
-        viewModel.viewModelScope.cancel()
+        viewModel.cancelAndWait()
         Dispatchers.resetMain()
     }
 
