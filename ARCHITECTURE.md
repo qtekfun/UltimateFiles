@@ -27,7 +27,7 @@ com.qtekfun.ultimatefiles/
 │   └── clipboard/         # ClipboardManager (global cut/copy state shared by both panels)
 └── ui/
     ├── main/              # Main scaffold with NavigationDrawer and WindowSizeClass
-    ├── dualpanel/         # Orchestrator: PanelBar + HorizontalPager (Compact) vs two fixed slots (Expanded)
+    ├── dualpanel/         # Orchestrator: PanelTabs + HorizontalPager (Compact) vs two fixed slots (Expanded)
     ├── browser/           # Single panel (ViewModel, FileList, FileItemRow, CAB)
     ├── components/        # BreadcrumbBar, DockedPasteBar, ConflictDialog, PropertiesBottomSheet
     └── theme/             # Material 3 theme
@@ -100,10 +100,10 @@ as `versionCode`.
 - Every panel has a `BrowserViewModel` in a `ViewModelStore` of its own, held by `MainViewModel`, so closing a panel
   disposes of just its state and everything survives rotation. Closing can be undone: the panel is opened again where it
   was, in the folder it had.
-- `PanelBar` (drop-down of the open panels with their folders, add, close) goes above or below the panels according to
-  the setting. Portrait uses a `HorizontalPager` keyed by panel id; landscape uses two slots, and each slot has its own bar.
-
-## 9. Thumbnails
+- `PanelTabs` (a tab per open panel, add, close, swap) goes above or below the panels according to the setting. Portrait uses
+  a `HorizontalPager` keyed by panel id; landscape uses two slots, each with its own tabs, which leave out the panel the other
+  slot shows. `assignTones` gives each panel a `PanelTone` (`LocalPanelTone` inside it); `copyTargets` lists the folders the
+  selection can be copied to in one tap.
 - `ThumbnailPolicy` decides what gets one: photos and videos, not inside archives, and on network accounts only photos of
   up to 8 MB when the setting allows it. `ThumbnailLoader` decodes photos through `FileSystemRepository` with an
   `inSampleSize` that keeps the shorter side at least the requested size, applies the EXIF rotation, and takes a frame

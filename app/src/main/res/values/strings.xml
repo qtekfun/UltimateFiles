@@ -258,10 +258,6 @@
     <string name="backup_failed">Could not complete the backup: %1$s</string>
     <string name="panel_new">New panel</string>
     <string name="panel_closed">Panel closed</string>
-    <string name="panel_select">Choose panel</string>
-    <string name="panel_shown_other_side">Shown on the other side</string>
-    <string name="panel_position_format">%1$d/%2$d</string>
-    <string name="panel_item_format">%1$d · %2$s</string>
     <string name="action_undo">Undo</string>
     <string name="settings_panels">Panels</string>
     <string name="settings_panel_bar_top">Panel bar at the top</string>
@@ -330,8 +326,13 @@
     <string name="account_error_offline">No network connection.</string>
     <string name="account_error_no_response">The server did not answer. Check the address and the port.</string>
     <string name="browser_space_free">%1$s free</string>
+    <string name="panel_swap">Swap sides</string>
+    <string name="action_more_short">More</string>
+    <string name="action_copy_to">Copy to %1$s</string>
+    <string name="action_copy_to_other">Choose another panel</string>
     <string name="panel_menu">Panels</string>
     <string name="settings_accent">Accent color</string>
+    <string name="accent_green">Green</string>
     <string name="accent_cyan">Cyan</string>
     <string name="accent_blue">Blue</string>
     <string name="accent_purple">Purple</string>

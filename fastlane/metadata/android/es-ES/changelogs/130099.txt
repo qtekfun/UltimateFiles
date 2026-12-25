@@ -1,0 +1,4 @@
+- Nuevo diseño: cada panel es una carpeta con su pestaña de color
+- "Copiar a…": copia lo seleccionado a la carpeta abierta en otro panel con un toque
+- Con dos paneles a la vez, cada lado tiene sus pestañas y se pueden intercambiar
+- Nuevo color de acento verde

@@ -59,7 +59,7 @@ class ViewerActivity : ComponentActivity() {
             UltimateFilesTheme(
                 themeMode = preferences?.themeMode ?: ThemeMode.SYSTEM,
                 dynamicColor = preferences?.dynamicColor ?: false,
-                accent = preferences?.accentColor ?: AccentColor.CYAN,
+                accent = preferences?.accentColor ?: AccentColor.GREEN,
             ) {
                 if (kind == null && uri != null) {
                     OpenAsScreen(name = name, onKind = { kind = it }, onOtherApp = { openElsewhere(uri) }, onBack = { finish() })

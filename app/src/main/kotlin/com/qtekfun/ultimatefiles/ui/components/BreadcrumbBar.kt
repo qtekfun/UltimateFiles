@@ -1,6 +1,5 @@
 package com.qtekfun.ultimatefiles.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -22,14 +21,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatefiles.core.model.BreadcrumbSegment
-import com.qtekfun.ultimatefiles.ui.theme.LocalTopBarColors
+import androidx.compose.ui.text.font.FontWeight
+import com.qtekfun.ultimatefiles.ui.theme.LocalPanelTone
 
-/** Segmented path as chips, drawn on the header colour; tapping any segment but the last jumps to that directory. */
+/** The path as text, in the colour of the panel; tapping any segment but the last jumps to that directory. */
 @Composable
 fun BreadcrumbBar(
     segments: List<BreadcrumbSegment>,
     onSegmentClick: (BreadcrumbSegment) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val listState = rememberLazyListState()
     // Keep the current directory visible when the path is longer than the bar.
@@ -39,28 +40,27 @@ fun BreadcrumbBar(
     LazyRow(state = listState, modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         itemsIndexed(segments, key = { _, segment -> segment.path }) { index, segment ->
             val isCurrent = index == segments.lastIndex
-            val colors = LocalTopBarColors.current
+            val content = LocalPanelTone.current.onContainer
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (index > 0) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = colors.content,
+                        tint = content,
                     )
                 }
                 Text(
                     text = segment.label,
                     style = MaterialTheme.typography.labelLarge,
-                    // The current folder is the filled chip; the ones that lead back to it are tinted.
-                    color = if (isCurrent) colors.container else colors.content,
+                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                    color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(if (isCurrent) colors.indicator else colors.chip)
-                        .clickable(enabled = !isCurrent) { onSegmentClick(segment) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .clickable(enabled = enabled && !isCurrent) { onSegmentClick(segment) }
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
                 )
             }
         }

@@ -15,7 +15,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
+import androidx.compose.ui.graphics.Shape
+import com.qtekfun.ultimatefiles.ui.theme.LocalPanelTone
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -46,7 +51,7 @@ val LocalThumbnailLoader = staticCompositionLocalOf<ThumbnailLoader?> { null }
 private val ListThumbnailSize = 48.dp
 private val ListTileSize = 42.dp
 private val GridThumbnailSize = 120.dp
-private val ThumbnailShape = RoundedCornerShape(8.dp)
+private val ThumbnailShape = RoundedCornerShape(14.dp)
 
 /**
  * What a list row shows at its start: the file's thumbnail if it is a photo or video, otherwise its icon.
@@ -83,25 +88,41 @@ internal fun FileKind.tileColor(): Color? = when (this) {
     FileKind.APK -> Color(0xFF00796B)
 }
 
-/** The icon of a file kind on a coloured tile (a circle for folders); [modifier] sets the cell, [tileSize] the tile. */
+/** The outline of each kind's tile, so that kinds can be told apart by more than their colour. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FileKind.tileShape(): Shape = when (this) {
+    FileKind.AUDIO -> MaterialShapes.Cookie12Sided.toShape()
+    FileKind.PDF -> MaterialShapes.Cookie6Sided.toShape()
+    FileKind.ARCHIVE -> MaterialShapes.Pentagon.toShape()
+    FileKind.APK -> MaterialShapes.Cookie9Sided.toShape()
+    else -> RoundedCornerShape(14.dp)
+}
+
+/** The icon of a file kind on a coloured tile (each kind has its own shape); [modifier] sets the cell, [tileSize] the tile. */
 @Composable
 private fun IconTile(item: FileItem, selected: Boolean, modifier: Modifier, tileSize: Dp, iconSize: Dp) {
     val kind = item.kind()
     val fixed = kind.tileColor()
-    val colors = MaterialTheme.colorScheme
+    val tone = LocalPanelTone.current
     val container by animateColorAsState(
         when {
-            selected -> colors.primary
-            else -> fixed ?: colors.primary
+            // On a selected row, which has the strong colour itself, the tile takes the opposite one.
+            selected -> tone.onStrong
+            else -> fixed ?: tone.container
         },
         label = "tile",
     )
-    val content = if (selected || fixed == null) colors.onPrimary else Color.White
+    val content = when {
+        selected -> tone.strong
+        fixed == null -> tone.onContainer
+        else -> Color.White
+    }
     Box(modifier, contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .size(tileSize)
-                .clip(if (selected || kind == FileKind.FOLDER) CircleShape else RoundedCornerShape(12.dp))
+                .clip(if (selected) CircleShape else kind.tileShape())
                 .background(container),
             contentAlignment = Alignment.Center,
         ) {
@@ -147,8 +168,8 @@ private fun MediaThumbnail(item: FileItem, selected: Boolean, requestSize: Dp, m
             }
         }
         if (selected) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+            Box(Modifier.fillMaxSize().background(LocalPanelTone.current.strong.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Check, contentDescription = null, tint = LocalPanelTone.current.onStrong)
             }
         }
     }

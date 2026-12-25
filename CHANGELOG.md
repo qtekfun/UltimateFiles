@@ -4,6 +4,19 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-25
+
+### Added
+- "Copy to…": while items are selected, a button in the color of another panel copies them straight to the folder open there. With more than two panels you can choose which one.
+- Green accent color, now the default. If you had chosen another accent, it stays.
+- Side by side, the panel menu swaps the two sides.
+
+### Changed
+- New look: each panel is a folder with its own colored tab. The rows form one block, selected items stand out in the strong color of their panel, and each kind of file has its own shape.
+- The folder's name, its path and the order of the list are inside the folder; the volume and its free space are above.
+- Side by side, each side has tabs instead of a drop-down list.
+- While selecting, the size of the chosen files is shown.
+
 ## [0.12.1] - 2026-12-25
 
 ### Changed

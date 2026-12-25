@@ -33,7 +33,7 @@ class DataStoreUserPreferencesRepository(private val store: DataStore<Preference
             panelBarPosition = prefs[PANEL_BAR_POSITION]?.let { runCatching { PanelBarPosition.valueOf(it) }.getOrNull() } ?: PanelBarPosition.TOP,
             themeMode = prefs[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             dynamicColor = prefs[DYNAMIC_COLOR] ?: false,
-            accentColor = prefs[ACCENT_COLOR]?.let { runCatching { AccentColor.valueOf(it) }.getOrNull() } ?: AccentColor.CYAN,
+            accentColor = prefs[ACCENT_COLOR]?.let { runCatching { AccentColor.valueOf(it) }.getOrNull() } ?: AccentColor.GREEN,
             favorites = readFavorites(prefs),
             verifyCopies = prefs[VERIFY_COPIES] ?: false,
             thumbnailsOnNetwork = prefs[THUMBNAILS_ON_NETWORK] ?: false,

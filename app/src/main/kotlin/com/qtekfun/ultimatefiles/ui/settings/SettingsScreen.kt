@@ -328,6 +328,7 @@ private fun AccentPicker(selected: AccentColor, enabled: Boolean, onSelect: (Acc
 }
 
 private fun AccentColor.labelRes(): Int = when (this) {
+    AccentColor.GREEN -> R.string.accent_green
     AccentColor.CYAN -> R.string.accent_cyan
     AccentColor.BLUE -> R.string.accent_blue
     AccentColor.PURPLE -> R.string.accent_purple

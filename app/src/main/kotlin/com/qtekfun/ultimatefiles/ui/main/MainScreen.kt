@@ -5,6 +5,10 @@ import com.qtekfun.ultimatefiles.core.model.Favorite
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import com.qtekfun.ultimatefiles.ui.theme.LocalPageColor
+import com.qtekfun.ultimatefiles.ui.theme.LocalPanelTones
+import com.qtekfun.ultimatefiles.ui.theme.assignTones
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
@@ -122,7 +126,11 @@ fun MainScreen() {
     BackHandler(enabled = screen == AppScreen.ANALYSIS) { if (!analysisViewModel.up()) leaveAnalysis() }
 
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val panels = state.panels.map { id -> key(id) { PanelEntry(id, rememberBrowserViewModel(id, viewModel)) } }
+    val tones = LocalPanelTones.current
+    val toneIndices = remember(state.panels, tones.size) { assignTones(state.panels.map { it.value }, tones.size) }
+    val panels = state.panels.mapIndexed { index, id ->
+        key(id) { PanelEntry(id, rememberBrowserViewModel(id, viewModel), tones[toneIndices[index]]) }
+    }
     /** Opens the edit form of the account with this id (from a notice about a server that could not be used). */
     fun editAccountById(accountId: String) {
         val volume = state.volumes.firstOrNull { RemoteAccounts.idOfVolume(it.id) == accountId } ?: return
@@ -134,10 +142,10 @@ fun MainScreen() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    // The headers of the browser and of the drawer are filled with the accent, so the status bar icons over them are light.
+    // The header of the drawer is filled with the accent, so the status bar icons over it are light.
     val view = LocalView.current
     val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val overHeader = screen == AppScreen.BROWSER
+    val overHeader = drawerState.targetValue == DrawerValue.Open
     val darkIcons = !darkSurface && !overHeader
     LaunchedEffect(darkIcons) {
         val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
@@ -260,7 +268,7 @@ fun MainScreen() {
                 )
             },
         ) {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().background(LocalPageColor.current)) {
                 // The progress bar below already keeps clear of the dock, so the screen above must not do it twice.
                 val dockInsets = dockBottomInsets
                 Box(
@@ -288,6 +296,7 @@ fun MainScreen() {
                                 viewModel.closePanel(id, panels.firstOrNull { it.id == id }?.viewModel?.state?.value?.currentPath)
                             },
                             onOpenDrawer = { scope.launch { drawerState.open() } },
+                            onCopyTo = viewModel::copyTo,
                             onAnalyze = ::startAnalysis,
                             onEditAccount = ::editAccountById,
                         )

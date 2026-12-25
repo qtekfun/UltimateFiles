@@ -1,7 +1,11 @@
 package com.qtekfun.ultimatefiles.ui.browser
 
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
+import com.qtekfun.ultimatefiles.ui.theme.LocalPanelTone
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
@@ -96,6 +100,8 @@ fun FileItemRow(
     /** Entries in the folder, when known. */
     entryCount: Int? = null,
     favorite: Boolean = false,
+    /** Rounder at the two ends of the list, so that the rows read as one block. */
+    shape: Shape = RoundedCornerShape(4.dp),
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
@@ -107,11 +113,22 @@ fun FileItemRow(
             }
         }
     }
+    val colors = MaterialTheme.colorScheme
+    val tone = LocalPanelTone.current
     // The item the menu is about stays highlighted while the menu is open.
-    val highlighted = MaterialTheme.colorScheme.secondaryContainer
-    val container by animateColorAsState(if (selected || menuOpen) highlighted else highlighted.copy(alpha = 0f), label = "row")
+    val container by animateColorAsState(
+        when {
+            selected -> tone.strong
+            menuOpen -> lerp(colors.surface, tone.strong, 0.18f)
+            else -> colors.surface
+        },
+        label = "row",
+    )
+    val content = if (selected) tone.onStrong else colors.onSurface
+    val secondary = if (selected) tone.onStrong else colors.onSurfaceVariant
     var rowModifier = Modifier
         .fillMaxWidth()
+        .clip(if (selected) RoundedCornerShape(20.dp) else shape)
         .background(container)
         .combinedClickable(onClick = onClick, onLongClick = { menuOpen = true })
     if (dragAndDropEnabled && item.isDirectory) {
@@ -129,33 +146,33 @@ fun FileItemRow(
         }
     }
 
-    Column(modifier) {
+    Box(modifier) {
         Row(
             modifier = rowModifier.heightIn(min = 64.dp).padding(start = 12.dp, top = 6.dp, end = 4.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FileLeading(item, selected, leadingModifier.clickable(onClick = onToggleSelection))
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.name, style = MaterialTheme.typography.bodyLarge, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row {
                     Text(
                         text = item.amount(entryCount),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = secondary,
                         maxLines = 1,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = item.date(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = secondary,
                         maxLines = 1,
                     )
                 }
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more), tint = secondary)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     FileItemAction.entries
@@ -172,11 +189,6 @@ fun FileItemRow(
                 }
             }
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 72.dp),
-            thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
     }
 }
 

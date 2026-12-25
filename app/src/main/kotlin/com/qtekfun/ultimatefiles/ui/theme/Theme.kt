@@ -13,7 +13,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import com.qtekfun.ultimatefiles.core.model.AccentColor
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -53,6 +52,10 @@ private class AccentTones(
 )
 
 private fun AccentColor.tones(): AccentTones = when (this) {
+    AccentColor.GREEN -> AccentTones(
+        Color(0xFF0F6B52), Color(0xFFCFF3E3), Color(0xFF00382A),
+        Color(0xFF8DE4BF), Color(0xFF00382A), Color(0xFF1B5543), Color(0xFFC9F7E3),
+    )
     AccentColor.CYAN -> AccentTones(
         Color(0xFF00838F), Color(0xFFD3F0F3), Color(0xFF00363D),
         Color(0xFF4DD0E1), Color(0xFF00363D), Color(0xFF004F58), Color(0xFFC4F3F9),
@@ -145,23 +148,18 @@ fun appColorScheme(accent: AccentColor, dark: Boolean): ColorScheme {
     }
 }
 
-/** Colours of the header of the browser: the top bar, its chips and the panel tabs. */
+/** Colours of the header of the drawer. */
 @Immutable
-data class TopBarColors(val container: Color, val content: Color, val chip: Color, val indicator: Color)
+data class TopBarColors(val container: Color, val content: Color)
 
-/** In light the header is filled with the accent; in dark it stays neutral and the accent only marks what is active. */
+/** In light the header is filled with the accent; in dark it stays neutral. */
 fun topBarColors(scheme: ColorScheme, dark: Boolean): TopBarColors =
-    if (dark) {
-        TopBarColors(scheme.surfaceContainer, scheme.onSurface, scheme.surfaceContainerHighest, scheme.primary)
-    } else {
-        TopBarColors(scheme.primary, scheme.onPrimary, lerp(scheme.primary, Color.Black, 0.18f), scheme.onPrimary)
-    }
+    if (dark) TopBarColors(scheme.surfaceContainer, scheme.onSurface) else TopBarColors(scheme.primary, scheme.onPrimary)
 
-val LocalTopBarColors = staticCompositionLocalOf { topBarColors(appColorScheme(AccentColor.CYAN, false), false) }
+val LocalTopBarColors = staticCompositionLocalOf { topBarColors(appColorScheme(AccentColor.GREEN, false), false) }
 
-/** The bar shown while items are selected, dark in every theme so that selecting is unmistakable. */
-val SelectionBarContainer = Color(0xFF263238)
-val SelectionBarContent = Color.White
+/** What the panels lie on. */
+val LocalPageColor = staticCompositionLocalOf { Color(0xFFEEF1F2) }
 
 /** Whether [mode] resolves to a dark appearance given the current system setting. */
 fun resolveDarkTheme(mode: ThemeMode, systemDark: Boolean): Boolean = when (mode) {
@@ -186,7 +184,7 @@ fun ColorScheme.toAmoled(): ColorScheme = copy(
 fun UltimateFilesTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = false,
-    accent: AccentColor = AccentColor.CYAN,
+    accent: AccentColor = AccentColor.GREEN,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = resolveDarkTheme(themeMode, isSystemInDarkTheme())
@@ -200,7 +198,26 @@ fun UltimateFilesTheme(
     val colors = if (themeMode == ThemeMode.AMOLED) base.toAmoled() else base
     var header = topBarColors(colors, darkTheme)
     if (themeMode == ThemeMode.AMOLED) header = header.copy(container = Color.Black)
-    CompositionLocalProvider(LocalTopBarColors provides header) {
+    val fromWallpaper = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val panelTones = panelTones(accent, darkTheme).let { tones ->
+        val own = if (fromWallpaper) {
+            listOf(PanelTone(colors.primaryContainer, colors.onPrimaryContainer, colors.primary, colors.onPrimary)) + tones.drop(1)
+        } else {
+            tones
+        }
+        if (themeMode == ThemeMode.AMOLED) own.map { it.dimmed() } else own
+    }
+    val page = when {
+        darkTheme -> colors.surface
+        fromWallpaper -> colors.surfaceContainer
+        else -> colors.surfaceContainerHighest
+    }
+    CompositionLocalProvider(
+        LocalTopBarColors provides header,
+        LocalPageColor provides page,
+        LocalPanelTones provides panelTones,
+        LocalPanelTone provides panelTones.first(),
+    ) {
         MaterialTheme(colorScheme = colors, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }

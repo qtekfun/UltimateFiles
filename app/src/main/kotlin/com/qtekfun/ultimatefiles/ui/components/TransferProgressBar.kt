@@ -18,7 +18,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ import com.qtekfun.ultimatefiles.core.util.formatDuration
  * figures on one line, the progress bar, and the two buttons on a line of their own so that neither a long name nor
  * longer figures can push them onto several lines.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TransferProgressBar(
     progress: TransferProgress?,
@@ -48,9 +50,13 @@ fun TransferProgressBar(
     modifier: Modifier = Modifier,
 ) {
     if (progress == null || !isTransferBarShown(progress)) return
-    Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 2.dp) {
+    Surface(
+        modifier = modifier.fillMaxWidth().windowInsetsPadding(dockFullWidthInsets).padding(8.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.large,
+    ) {
         Column(
-            modifier = Modifier.windowInsetsPadding(dockFullWidthInsets).padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,13 +87,25 @@ fun TransferProgressBar(
                 )
             }
             val fraction = progress.fraction
-            if (fraction == null) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            } else {
-                LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+            val track = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f)
+            when {
+                fraction == null -> LinearWavyProgressIndicator(trackColor = track, modifier = Modifier.fillMaxWidth())
+                // The wave lies flat while the copy is paused.
+                paused -> LinearWavyProgressIndicator(
+                    progress = { fraction },
+                    trackColor = track,
+                    amplitude = { 0f },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                else -> LinearWavyProgressIndicator(progress = { fraction }, trackColor = track, modifier = Modifier.fillMaxWidth())
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onTogglePause, modifier = Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = onTogglePause,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimaryContainer),
+                    modifier = Modifier.weight(1f),
+                ) {
                     Icon(
                         imageVector = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
                         contentDescription = null,
@@ -98,8 +116,8 @@ fun TransferProgressBar(
                 }
                 OutlinedButton(
                     onClick = onCancel,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimaryContainer),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))

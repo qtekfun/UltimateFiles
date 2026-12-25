@@ -1,5 +1,7 @@
 package com.qtekfun.ultimatefiles.ui.dualpanel
 
+import com.qtekfun.ultimatefiles.ui.theme.panelTones
+import com.qtekfun.ultimatefiles.core.model.AccentColor
 import com.qtekfun.ultimatefiles.core.model.FileItem
 import com.qtekfun.ultimatefiles.core.model.PanelId
 import org.junit.Assert.assertEquals
@@ -43,5 +45,14 @@ class DualPanelTest {
     @Test
     fun `drop without a drag is ignored`() {
         assertFalse(DragDropState().requestDrop("/b"))
+    }
+
+    @Test
+    fun `copying is not offered to the same folder, twice to one, or into a selected folder`() {
+        val tone = panelTones(AccentColor.GREEN, dark = false).first()
+        val targets = listOf("/a", "/b", "/b", "/a/sub/deep", "/a/subway").map { CopyTarget(it, it, tone) }
+        val selected = listOf(FileItem("/a/sub", "sub", true, 0L, 0L, null))
+
+        assertEquals(listOf("/b", "/a/subway"), targets.accepting(selected, sourcePath = "/a").map { it.path })
     }
 }

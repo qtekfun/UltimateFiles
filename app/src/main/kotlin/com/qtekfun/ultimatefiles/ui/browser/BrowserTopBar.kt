@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
@@ -22,8 +21,15 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import com.qtekfun.ultimatefiles.ui.theme.LocalTopBarColors
-import com.qtekfun.ultimatefiles.core.util.formatBytes
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.qtekfun.ultimatefiles.ui.theme.LocalPanelTone
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Surface
@@ -51,8 +57,8 @@ import com.qtekfun.ultimatefiles.ui.components.BreadcrumbBar
 import com.qtekfun.ultimatefiles.ui.components.labelRes
 
 /**
- * Top bar at rest, on the header colour: drawer, volume name and free space, new folder, search and the directory
- * overflow menu, with the breadcrumb as a row of chips underneath.
+ * Top of the folder at rest: its name and how many items it shows, new folder, search and the overflow menu, with the
+ * path and the order of the list underneath.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +67,6 @@ fun BrowserTopBar(
     sortOrder: SortOrder,
     viewMode: ViewMode,
     searchQuery: String?,
-    onMenuClick: () -> Unit,
     onSegmentClick: (BreadcrumbSegment) -> Unit,
     onSearchClick: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -73,27 +78,27 @@ fun BrowserTopBar(
     modifier: Modifier = Modifier,
     /** Null where the folder cannot be analysed (a server, an archive). */
     onAnalyze: (() -> Unit)? = null,
-    /** Name of the volume being browsed; null falls back to the first breadcrumb segment. */
-    volumeName: String? = null,
-    /** Free room on that volume, when the backend can tell. */
-    freeBytes: Long? = null,
+    /** Entries in the list; null while they are not known. */
+    itemCount: Int? = null,
+    /** False where the order is fixed, which hides the button to change it. */
+    sortable: Boolean = true,
     /** False where nothing can be created, which hides new folder and new file. */
     canCreate: Boolean = true,
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
-    val colors = LocalTopBarColors.current
-    Surface(color = colors.container, contentColor = colors.content, modifier = modifier) {
+    val content = LocalPanelTone.current.onContainer
+    Surface(color = Color.Transparent, contentColor = content, modifier = modifier) {
         Column {
             PanelTopBar(
                 windowInsets = windowInsets,
-                containerColor = colors.container,
-                titleColor = colors.content,
-                navigationIconColor = colors.content,
-                actionIconColor = colors.content,
+                containerColor = Color.Transparent,
+                titleColor = content,
+                navigationIconColor = content,
+                actionIconColor = content,
                 title = {
                     if (searchQuery == null) {
-                        VolumeTitle(volumeName ?: segments.firstOrNull()?.label.orEmpty(), freeBytes)
+                        FolderTitle(segments.lastOrNull()?.label.orEmpty(), itemCount)
                     } else {
                         val focus = remember { FocusRequester() }
                         LaunchedEffect(Unit) { focus.requestFocus() }
@@ -103,11 +108,11 @@ fun BrowserTopBar(
                             singleLine = true,
                             placeholder = { Text(stringResource(R.string.search_hint)) },
                             colors = TextFieldDefaults.colors(
-                                focusedTextColor = colors.content,
-                                unfocusedTextColor = colors.content,
-                                cursorColor = colors.content,
-                                focusedPlaceholderColor = colors.content,
-                                unfocusedPlaceholderColor = colors.content,
+                                focusedTextColor = content,
+                                unfocusedTextColor = content,
+                                cursorColor = content,
+                                focusedPlaceholderColor = content,
+                                unfocusedPlaceholderColor = content,
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
                                 focusedIndicatorColor = Color.Transparent,
@@ -118,11 +123,7 @@ fun BrowserTopBar(
                     }
                 },
                 navigationIcon = {
-                    if (searchQuery == null) {
-                        IconButton(onClick = onMenuClick) {
-                            Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.action_open_drawer))
-                        }
-                    } else {
+                    if (searchQuery != null) {
                         IconButton(onClick = onSearchClick) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close_search))
                         }
@@ -152,30 +153,6 @@ fun BrowserTopBar(
                                 HorizontalDivider()
                             }
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.action_sort_by)) },
-                                enabled = false,
-                                onClick = {},
-                            )
-                            SortField.entries.forEach { field ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(field.labelRes())) },
-                                    trailingIcon = {
-                                        if (field == sortOrder.field) {
-                                            Icon(
-                                                imageVector = if (sortOrder.ascending) {
-                                                    Icons.Filled.ArrowUpward
-                                                } else {
-                                                    Icons.Filled.ArrowDownward
-                                                },
-                                                contentDescription = null,
-                                            )
-                                        }
-                                    },
-                                    onClick = { menuOpen = false; onSortSelected(field) },
-                                )
-                            }
-                            HorizontalDivider()
-                            DropdownMenuItem(
                                 text = {
                                     Text(stringResource(if (viewMode == ViewMode.LIST) R.string.action_view_grid else R.string.action_view_list))
                                 },
@@ -196,28 +173,68 @@ fun BrowserTopBar(
                     }
                 },
             )
-            if (searchQuery == null) {
-                BreadcrumbBar(
-                    segments = segments,
-                    onSegmentClick = onSegmentClick,
-                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-                )
+            PathRow(segments, onSegmentClick, sortOrder = sortOrder.takeIf { sortable }, onSortSelected = onSortSelected)
+        }
+    }
+}
+
+/**
+ * The way to this folder and, at the end, the order the list is in, which can be changed from here. It stays put while
+ * items are selected, so that the list does not move, but then it does nothing.
+ */
+@Composable
+internal fun PathRow(
+    segments: List<BreadcrumbSegment>,
+    onSegmentClick: (BreadcrumbSegment) -> Unit,
+    /** Null where the order is fixed or cannot be changed now. */
+    sortOrder: SortOrder?,
+    onSortSelected: (SortField) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(modifier.fillMaxWidth().height(44.dp).padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        BreadcrumbBar(segments = segments, onSegmentClick = onSegmentClick, enabled = enabled, modifier = Modifier.weight(1f))
+        if (sortOrder != null) {
+            val arrow = if (sortOrder.ascending) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward
+            Box {
+                TextButton(
+                    onClick = { menuOpen = true },
+                    colors = ButtonDefaults.textButtonColors(contentColor = LocalPanelTone.current.onContainer),
+                ) {
+                    Text(stringResource(sortOrder.field.labelRes()))
+                    Icon(
+                        arrow,
+                        contentDescription = stringResource(R.string.action_sort_by),
+                        modifier = Modifier.padding(start = 4.dp).size(16.dp),
+                    )
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    SortField.entries.forEach { field ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(field.labelRes())) },
+                            trailingIcon = { if (field == sortOrder.field) Icon(arrow, contentDescription = null) },
+                            onClick = { menuOpen = false; onSortSelected(field) },
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun VolumeTitle(name: String, freeBytes: Long?) {
+private fun FolderTitle(name: String, itemCount: Int?) {
     Column {
-        Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (freeBytes != null) {
-            Text(
-                text = stringResource(R.string.browser_space_free, formatBytes(freeBytes)),
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Text(
+            text = name,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (itemCount != null) {
+            Text(pluralStringResource(R.plurals.item_count, itemCount, itemCount), style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
     }
 }
