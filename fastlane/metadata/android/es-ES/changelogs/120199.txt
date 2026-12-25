@@ -1,0 +1,1 @@
+- Icono nuevo: dos carpetas, una por panel. Los iconos temáticos tienen su propia versión.

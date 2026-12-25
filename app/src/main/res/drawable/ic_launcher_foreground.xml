@@ -1,21 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A folder split in two panels; the divider is a cut-out so the same shape works as the themed (monochrome) icon. -->
+<!-- Two folders, one for each panel. The gap between them and the label are cut-outs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Scaled to about 40% of the icon's width: a launcher masks the 108dp canvas down to its central 72dp or so, and
-         the glyph used to reach the edge of that mask. -->
-    <group
-        android:pivotX="54"
-        android:pivotY="55"
-        android:scaleX="0.68"
-        android:scaleY="0.68"
-        android:translateY="-1">
     <path
-        android:fillColor="#FFFFFF"
+        android:fillColor="#FFC24B"
+        android:pathData="M34.76,64.19A5.16,5.16 0 0 1 31.58,60.29L28,39.96A5.16,5.16 0 0 1 32.18,33.98L41.5,32.34A4.3,4.3 0 0 1 44.95,33.23L48.25,35.95L60.95,33.71A5.16,5.16 0 0 1 66.93,37.9L68.61,47.41L61.11,46.88L59.34,44.53A7.31,7.31 0 0 0 54.01,41.65L44.58,40.99A8.17,8.17 0 0 0 35.86,48.57L34.76,64.19Z" />
+    <path
+        android:fillColor="#A6F0CF"
         android:fillType="evenOdd"
-        android:pathData="M28,32h19l6,8h27c2.8,0 5,2.2 5,5v27c0,2.8 -2.2,5 -5,5H28c-2.8,0 -5,-2.2 -5,-5V37c0,-2.8 2.2,-5 5,-5zM52.5,46h3v24h-3z" />
-    </group>
+        android:pathData="M44.37,43.99L53.8,44.65A4.3,4.3 0 0 1 56.93,46.35L59.48,49.79L72.35,50.69A5.16,5.16 0 0 1 77.13,56.19L76.02,72.06A5.16,5.16 0 0 1 70.52,76.85L42.21,74.87A5.16,5.16 0 0 1 37.42,69.37L38.86,48.78A5.16,5.16 0 0 1 44.37,43.99ZM45.52,64.41L54.1,65.01A2.06,2.06 0 0 1 53.81,69.13L45.24,68.53A2.06,2.06 0 0 1 45.52,64.41Z" />
 </vector>

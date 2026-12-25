@@ -1,0 +1,1 @@
+- New app icon: two folders, one for each panel. Themed icons have their own version.
