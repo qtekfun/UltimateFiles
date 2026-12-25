@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
             UltimateFilesTheme(
                 themeMode = themeMode,
                 dynamicColor = preferences?.dynamicColor ?: false,
-                accent = preferences?.accentColor ?: AccentColor.CYAN,
+                accent = preferences?.accentColor ?: AccentColor.GREEN,
             ) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     // Wait for the stored theme so the app does not flash the default one at start.

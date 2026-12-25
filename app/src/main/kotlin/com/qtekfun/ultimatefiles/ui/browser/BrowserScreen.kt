@@ -1,6 +1,5 @@
 package com.qtekfun.ultimatefiles.ui.browser
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import android.content.ActivityNotFoundException
 import com.qtekfun.ultimatefiles.domain.usecase.ArchiveFormat
@@ -41,7 +40,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,11 +63,18 @@ import com.qtekfun.ultimatefiles.ui.components.connectionMessage
 import com.qtekfun.ultimatefiles.ui.components.DockedPasteBar
 import com.qtekfun.ultimatefiles.ui.components.NameInputDialog
 import com.qtekfun.ultimatefiles.ui.components.PropertiesBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.ui.unit.dp
+import com.qtekfun.ultimatefiles.ui.dualpanel.CopyTarget
+import com.qtekfun.ultimatefiles.ui.dualpanel.accepting
+import com.qtekfun.ultimatefiles.ui.dualpanel.isLowWindow
+import androidx.compose.ui.platform.LocalConfiguration
+import com.qtekfun.ultimatefiles.ui.theme.LocalPanelTone
 import org.koin.mp.KoinPlatform
 
 /**
- * One file panel: top bar (breadcrumb, or the CAB while selecting), the file list with
- * pull-to-refresh, and the docked paste bar. Two instances make up the dual panel.
+ * One file panel, drawn as a folder in its own colour: its name and path (or the CAB while selecting), the file list
+ * with pull-to-refresh, and the docked paste bar. Two instances make up the dual panel.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -77,11 +82,12 @@ fun BrowserScreen(
     viewModel: BrowserViewModel,
     isActive: Boolean,
     dragAndDropEnabled: Boolean,
-    onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier,
-    topInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     /** Set when something docked under this panel already takes care of the navigation bar inset. */
     consumeNavigationBar: Boolean = false,
+    /** Folders open in other panels, offered as destinations while items are selected. */
+    copyTargets: List<CopyTarget> = emptyList(),
+    onCopyTo: (items: List<FileItem>, targetPath: String) -> Unit = { _, _ -> },
     /** Starts the size analysis of the current folder, given its path and name; null disables the entry. */
     onAnalyze: ((path: String, label: String) -> Unit)? = null,
     /** Opens the form to edit the account with this id (from the notice of a server that could not be used). */
@@ -172,7 +178,12 @@ fun BrowserScreen(
         )
     }
 
+    val tone = LocalPanelTone.current
+    // In a low window (a phone on its side) the list keeps the height the path and the copy button would take.
+    val low = isLowWindow(LocalConfiguration.current.screenHeightDp)
     Scaffold(
+        containerColor = tone.container,
+        contentColor = tone.onContainer,
         modifier = if (consumeNavigationBar) panelModifier.consumeWindowInsets(dockBottomInsets) else panelModifier,
         contentWindowInsets = if (consumeNavigationBar) {
             WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)
@@ -181,21 +192,25 @@ fun BrowserScreen(
         },
         topBar = {
             if (state.isSelecting) {
-                SelectionActionBar(
-                    selectedCount = state.selectedItems.size,
-                    onClearSelection = { onEvent(BrowserEvent.ClearSelection) },
-                    onSelectAll = { onEvent(BrowserEvent.SelectAll) },
-                    windowInsets = topInsets,
-                )
+                Column {
+                    val selected = state.selectedItems
+                    SelectionActionBar(
+                        selectedCount = selected.size,
+                        onClearSelection = { onEvent(BrowserEvent.ClearSelection) },
+                        onSelectAll = { onEvent(BrowserEvent.SelectAll) },
+                        windowInsets = NoInsets,
+                        selectedBytes = if (selected.any { it.isDirectory }) null else selected.sumOf { it.sizeBytes },
+                    )
+                    if (!low) PathRow(state.breadcrumb, onSegmentClick = {}, sortOrder = null, onSortSelected = {}, enabled = false)
+                }
             } else {
                 BrowserTopBar(
                     segments = state.breadcrumb,
-                    volumeName = state.volume?.label,
-                    freeBytes = state.volume?.freeBytes,
+                    itemCount = state.visibleItems.size.takeUnless { state.isLoading && it == 0 },
+                    sortable = state.isSortable,
                     sortOrder = state.sortOrder,
                     viewMode = state.viewMode,
                     onToggleViewMode = { onEvent(BrowserEvent.ToggleViewMode) },
-                    onMenuClick = onOpenDrawer,
                     onSegmentClick = { onEvent(BrowserEvent.Navigate(it.path)) },
                     searchQuery = state.searchQuery,
                     onSearchClick = { onEvent(BrowserEvent.ToggleSearch) },
@@ -208,7 +223,7 @@ fun BrowserScreen(
                     onAnalyze = state.currentPath?.takeIf { onAnalyze != null && SizeAnalyzer.supports(it) }?.let { path ->
                         { onAnalyze?.invoke(path, state.breadcrumb.lastOrNull()?.label.orEmpty()) }
                     },
-                    windowInsets = topInsets,
+                    windowInsets = NoInsets,
                 )
             }
         },
@@ -225,6 +240,11 @@ fun BrowserScreen(
                     onProperties = { selected.singleOrNull()?.let { onEvent(BrowserEvent.ShowProperties(it)) } },
                     onCompress = { onEvent(BrowserEvent.RequestCompress(selected)) },
                     onExtract = { onEvent(BrowserEvent.Extract(selected)) },
+                    copyTargets = if (low) emptyList() else copyTargets.accepting(selected, state.currentPath),
+                    onCopyTo = { target ->
+                        onCopyTo(selected, target.path)
+                        onEvent(BrowserEvent.ClearSelection)
+                    },
                     canExtract = selected.all { !it.isDirectory && !ArchivePaths.isArchivePath(it.path) && ArchiveFormat.of(it.name) != null },
                 )
             } else {
@@ -237,14 +257,20 @@ fun BrowserScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) { data -> ConnectionAwareSnackbar(data, onEditAccount) } },
     ) { padding ->
+        // With nothing docked under it, the list runs to the edge of the screen and its last row stays clear of the dock.
+        val dockSpace = if ((clipboard == null || state.isCategory) && !state.isSelecting && !consumeNavigationBar) {
+            dockBottomInsets.asPaddingValues().calculateBottomPadding()
+        } else {
+            0.dp
+        }
         PullToRefreshBox(
             isRefreshing = state.isLoading,
             onRefresh = { onEvent(BrowserEvent.Refresh) },
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
             when {
-                state.errorMessage != null -> ErrorMessage(state.errorMessage) { onEvent(BrowserEvent.Refresh) }
-                state.visibleItems.isEmpty() && !state.isLoading -> {
+                state.errorMessage != null -> Sheet { ErrorMessage(state.errorMessage) { onEvent(BrowserEvent.Refresh) } }
+                state.visibleItems.isEmpty() && !state.isLoading -> Sheet {
                     val query = state.searchQuery?.takeIf { it.isNotBlank() }
                     if (query != null) {
                         StatePlaceholder(
@@ -260,34 +286,22 @@ fun BrowserScreen(
                         )
                     }
                 }
-                else -> Column(Modifier.fillMaxSize()) {
-                    ListHeader(
-                        count = state.visibleItems.size,
-                        sortOrder = state.sortOrder,
-                        sortable = state.isSortable,
-                        onSortSelected = { onEvent(BrowserEvent.SortBy(it)) },
-                    )
-                    FileList(
-                        items = state.visibleItems,
-                        folderCounts = state.folderCounts,
-                        favoritePaths = state.favoritePaths,
-                        viewMode = state.viewMode,
-                        selectedPaths = state.selectedPaths,
-                        isSelecting = state.isSelecting,
-                        dragAndDropEnabled = dragAndDropEnabled,
-                        onItemClick = { onEvent(BrowserEvent.OpenItem(it)) },
-                        onToggleSelection = { onEvent(BrowserEvent.ToggleSelection(it)) },
-                        onAction = { action, item -> onEvent(action.toEvent(item)) },
-                        onDragStart = { onEvent(BrowserEvent.StartDrag(it)) },
-                        onDropInside = { onEvent(BrowserEvent.DropItems(it)) },
-                        contentPadding = if ((clipboard == null || state.isCategory) && !state.isSelecting && !consumeNavigationBar) {
-                            dockBottomInsets.asPaddingValues()
-                        } else {
-                            PaddingValues()
-                        },
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                    )
-                }
+                else -> FileList(
+                    items = state.visibleItems,
+                    folderCounts = state.folderCounts,
+                    favoritePaths = state.favoritePaths,
+                    viewMode = state.viewMode,
+                    selectedPaths = state.selectedPaths,
+                    isSelecting = state.isSelecting,
+                    dragAndDropEnabled = dragAndDropEnabled,
+                    onItemClick = { onEvent(BrowserEvent.OpenItem(it)) },
+                    onToggleSelection = { onEvent(BrowserEvent.ToggleSelection(it)) },
+                    onAction = { action, item -> onEvent(action.toEvent(item)) },
+                    onDragStart = { onEvent(BrowserEvent.StartDrag(it)) },
+                    onDropInside = { onEvent(BrowserEvent.DropItems(it)) },
+                    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp + dockSpace),
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
     }
@@ -343,6 +357,20 @@ fun BrowserScreen(
         )
     }
 }
+
+/** The blank sheet a message is written on when there are no rows to show. */
+@Composable
+private fun Sheet(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxSize().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.large,
+        content = content,
+    )
+}
+
+/** What is above the panels already keeps clear of the status bar. */
+private val NoInsets = WindowInsets(0, 0, 0, 0)
 
 @Composable
 private fun ErrorMessage(message: String?, onRetry: () -> Unit) {

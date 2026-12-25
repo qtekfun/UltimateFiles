@@ -61,7 +61,7 @@ class SelectionActionBarTest {
     @Test
     fun singleItemActionsAreDisabledForSeveralItems() {
         show(count = 2, canExtract = false)
-        compose.onNodeWithText(text(R.string.action_more)).performClick()
+        compose.onNodeWithText(text(R.string.action_more_short)).performClick()
         compose.onNodeWithText(text(R.string.action_rename)).assertIsNotEnabled()
         compose.onNodeWithText(text(R.string.action_properties)).assertIsNotEnabled()
         compose.onNodeWithText(text(R.string.action_compress)).assertIsEnabled()
@@ -70,14 +70,14 @@ class SelectionActionBarTest {
     @Test
     fun extractNeedsArchives() {
         show(count = 1, canExtract = false)
-        compose.onNodeWithText(text(R.string.action_more)).performClick()
+        compose.onNodeWithText(text(R.string.action_more_short)).performClick()
         compose.onNodeWithText(text(R.string.action_extract)).assertIsNotEnabled()
     }
 
     @Test
     fun extractRunsForArchives() {
         show(count = 1, canExtract = true)
-        compose.onNodeWithText(text(R.string.action_more)).performClick()
+        compose.onNodeWithText(text(R.string.action_more_short)).performClick()
         compose.onNodeWithText(text(R.string.action_extract)).performClick()
         assertEquals(listOf("extract"), calls)
     }

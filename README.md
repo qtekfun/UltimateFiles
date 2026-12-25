@@ -25,7 +25,7 @@ sent to third parties.
 
 | | |
 |---|---|
-| **Panels** | As many panels as you need: two side by side on wide screens, one at a time on phones, a bar to choose which one each side shows |
+| **Panels** | As many panels as you need: two side by side on wide screens, one at a time on phones, a colored tab for each one |
 | **Huge files** | Resumable, verified copies that survive the screen turning off |
 | **Your own cloud** | Nextcloud/WebDAV, SFTP and SMB as first-class locations |
 | **See what you copy** | Thumbnails of photos and videos in the list and the grid |
@@ -35,15 +35,17 @@ sent to third parties.
 ## Features
 
 ### Browsing
-- **Panels:** open as many as you need with **New panel** in the panel menu (a new panel starts in the folder of the
+- **Panels:** open as many as you need with **+** next to the tabs (a new panel starts in the folder of the
   active one) and close them from the same menu, with undo. They and their folders are remembered. In portrait you swipe from one to the next; in
   landscape and on wide screens two fixed panels show side by side, with drag and drop between them and a "Copy or move?"
   confirmation.
 - **New folder and file:** the folder-with-plus button in a panel's top bar creates a folder; **New file** is in the menu
   next to it.
-- **Panel tabs and bar:** in portrait the open panels are tabs named after their folders, with **New panel** and **Close
-  panel** in the button at the end. Side by side, each side has a drop-down listing all open panels to pick what it shows
-  (choosing the one on the other side swaps them). Tabs and bar can sit at the top or the bottom (Settings).
+- **Panel tabs:** each open panel is a folder with a tab in its own color, named after where it is. **+** adds a panel, and the
+  button next to it closes the current one. Side by side, each side has its own tabs to choose what it shows, and the menu
+  swaps the two. Tabs can sit at the top or the bottom (Settings).
+- **Copy to another panel:** while items are selected, a button in the color of another panel copies them to the folder open
+  there; with more than two panels, the arrow next to it lets you choose another.
 - **Header:** the name and free space of the volume, with the path as chips underneath.
 - **Lists and grid:** each kind of file has its own colored tile, rows show size (or, on local storage, how many items a
   folder holds) and date, and a header shows the count and changes the order. While selecting, the actions are docked at
@@ -103,7 +105,7 @@ sent to third parties.
   created.
 
 ### Settings
-- Theme (system, light, dark, AMOLED), accent color (cyan, blue, purple, slate) or dynamic colors (off by default), the position of the panel bar, thumbnails on network accounts and
+- Theme (system, light, dark, AMOLED), accent color (green, cyan, blue, purple, slate) or dynamic colors (off by default), the position of the panel bar, thumbnails on network accounts and
   copy verification.
 - **Accounts:** edit a network account from the three-dot menu of the drawer: the same form as when adding, filled in, with
   the password or key left empty to keep the one stored. The connection is checked first and the account is only changed if

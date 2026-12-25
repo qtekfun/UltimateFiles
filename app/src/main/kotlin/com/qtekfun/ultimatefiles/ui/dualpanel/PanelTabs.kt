@@ -1,125 +1,203 @@
 package com.qtekfun.ultimatefiles.ui.dualpanel
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudQueue
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatefiles.R
 import com.qtekfun.ultimatefiles.core.model.PanelBarPosition
 import com.qtekfun.ultimatefiles.core.model.PanelId
-import com.qtekfun.ultimatefiles.ui.components.dockBottomInsets
+
+const val MIN_PANELS = 2
+
+/** Name shown for a panel: the folder it is in, or "Panel N" while it has not loaded one yet. */
+@Composable
+internal fun PanelEntry.folderName(): String {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    return state.breadcrumb.lastOrNull()?.label ?: stringResource(R.string.panel_tab_format, id.value + 1)
+}
 
 /**
- * The open panels as tabs named after their folders, for the one-panel-at-a-time layout. The button at the end holds
- * adding a panel and closing the current one.
+ * The open panels as folder tabs, each in the colour of its panel. The chosen one is taller and joins the folder it
+ * belongs to. The button at the end adds a panel; a menu next to it closes the current one and, side by side, swaps the
+ * two sides.
  */
 @Composable
 fun PanelTabs(
     panels: List<PanelEntry>,
-    activeIndex: Int,
+    shownIndex: Int,
+    /** Whether the panel shown is the one the drawer acts on; side by side, only one of the two is. */
+    isActive: Boolean,
     position: PanelBarPosition,
+    listState: LazyListState,
+    canClose: Boolean,
     onSelect: (PanelId) -> Unit,
     onAdd: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Drawn before the tabs; used for the drawer button where there is no room for a header. */
+    leading: (@Composable () -> Unit)? = null,
+    /** Null when there is no other side to swap with. */
+    onSwap: (() -> Unit)? = null,
 ) {
     val atTop = position == PanelBarPosition.TOP
-    val colors = panelBarColors(position)
-    val listState = rememberLazyListState()
-    LaunchedEffect(activeIndex, panels.size) {
-        val visible = listState.layoutInfo.visibleItemsInfo
+    LaunchedEffect(shownIndex, panels.size) {
+        val info = listState.layoutInfo
+        val inSight = info.visibleItemsInfo.any {
+            it.index == shownIndex && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
+        }
         // Leave the row still when the tab is already in sight.
-        if (visible.drop(1).dropLast(1).none { it.index == activeIndex }) listState.animateScrollToItem(activeIndex)
+        if (!inSight) listState.animateScrollToItem(shownIndex)
     }
-    var menuOpen by remember { mutableStateOf(false) }
-    Surface(color = colors.container, contentColor = colors.content, modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = if (atTop) Modifier.statusBarsPadding() else Modifier.windowInsetsPadding(dockBottomInsets),
-            verticalAlignment = Alignment.CenterVertically,
+    Row(modifier.fillMaxWidth().height(TAB_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        leading?.invoke()
+        LazyRow(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxHeight().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = if (atTop) Alignment.Bottom else Alignment.Top,
         ) {
-            LazyRow(state = listState, modifier = Modifier.weight(1f).selectableGroup()) {
-                itemsIndexed(panels, key = { _, entry -> entry.id.value }) { index, entry ->
-                    val selected = index == activeIndex
-                    Box(
-                        modifier = Modifier
-                            .widthIn(min = 72.dp, max = 200.dp)
-                            .width(IntrinsicSize.Max)
-                            .height(48.dp)
-                            .selectable(selected = selected, role = Role.Tab) { onSelect(entry.id) },
-                    ) {
-                        Text(
-                            text = entry.folderName(index),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 16.dp),
-                        )
-                        if (selected) {
-                            Box(
-                                Modifier
-                                    .align(if (atTop) Alignment.BottomCenter else Alignment.TopCenter)
-                                    .fillMaxWidth()
-                                    .height(3.dp)
-                                    .background(colors.indicator),
-                            )
-                        }
-                    }
-                }
+            itemsIndexed(panels, key = { _, entry -> entry.id.value }) { index, entry ->
+                FolderTab(
+                    entry = entry,
+                    selected = index == shownIndex,
+                    marked = index == shownIndex && isActive,
+                    atTop = atTop,
+                    onClick = { onSelect(entry.id) },
+                )
             }
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.VerticalSplit, contentDescription = stringResource(R.string.panel_menu))
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.panel_new)) },
-                        leadingIcon = { Icon(Icons.Filled.VerticalSplit, contentDescription = null) },
-                        onClick = { menuOpen = false; onAdd() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.panel_close)) },
-                        leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
-                        enabled = panels.size > MIN_PANELS,
-                        onClick = { menuOpen = false; onClose() },
-                    )
-                }
+        }
+        IconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.panel_new)) }
+        PanelMenu(canClose, onClose, onSwap)
+    }
+}
+
+@Composable
+private fun FolderTab(entry: PanelEntry, selected: Boolean, marked: Boolean, atTop: Boolean, onClick: () -> Unit) {
+    val state by entry.viewModel.state.collectAsStateWithLifecycle()
+    val tone = entry.tone
+    Row(
+        modifier = Modifier
+            .widthIn(min = 72.dp, max = 200.dp)
+            .height(if (selected) TAB_HEIGHT else LOW_TAB_HEIGHT)
+            .clip(tabShape(atTop))
+            .background(tone.container)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+    ) {
+        if (marked) Box(Modifier.size(8.dp).background(tone.strong, CircleShape))
+        if (isOnServer(state.currentPath)) {
+            Icon(Icons.Filled.CloudQueue, contentDescription = null, tint = tone.onContainer, modifier = Modifier.size(16.dp))
+        }
+        Text(
+            text = entry.folderName(),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = tone.onContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun PanelMenu(canClose: Boolean, onClose: () -> Unit, onSwap: (() -> Unit)?) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Filled.VerticalSplit, contentDescription = stringResource(R.string.panel_menu))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (onSwap != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.panel_swap)) },
+                    leadingIcon = { Icon(Icons.Filled.SwapHoriz, contentDescription = null) },
+                    onClick = { open = false; onSwap() },
+                )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.panel_close)) },
+                leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
+                enabled = canClose,
+                onClick = { open = false; onClose() },
+            )
         }
     }
 }
+
+internal fun isOnServer(path: String?): Boolean = path != null && REMOTE_SCHEMES.any(path::startsWith)
+
+/**
+ * The outline of the folder under (or over) its tab. The corner next to the first tab goes from square, when the chosen
+ * tab is right on it, to round as that tab moves away. [flush] is false when something is drawn before the tabs.
+ */
+@Composable
+internal fun rememberFolderShape(tabs: LazyListState, shownIndex: Int, position: PanelBarPosition, flush: Boolean = true): Shape {
+    val density = LocalDensity.current
+    val corner: Dp by remember(tabs, shownIndex, density, flush) {
+        derivedStateOf {
+            val tab = tabs.layoutInfo.visibleItemsInfo.firstOrNull { it.index == shownIndex }
+            if (tab == null || !flush) FOLDER_CORNER else with(density) { tab.offset.toDp() }.coerceIn(0.dp, FOLDER_CORNER)
+        }
+    }
+    return if (position == PanelBarPosition.TOP) {
+        RoundedCornerShape(topStart = corner, topEnd = FOLDER_CORNER)
+    } else {
+        RoundedCornerShape(topStart = FOLDER_CORNER, topEnd = FOLDER_CORNER, bottomEnd = FOLDER_CORNER, bottomStart = corner)
+    }
+}
+
+private fun tabShape(atTop: Boolean): Shape =
+    if (atTop) RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp) else RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp)
+
+private val REMOTE_SCHEMES = listOf("dav://", "sftp://", "smb://")
+private val TAB_HEIGHT = 48.dp
+private val LOW_TAB_HEIGHT = 42.dp
+private val FOLDER_CORNER = 24.dp

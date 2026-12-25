@@ -1,5 +1,6 @@
 package com.qtekfun.ultimatefiles.ui.main
 
+import com.qtekfun.ultimatefiles.core.model.FileItem
 import com.qtekfun.ultimatefiles.core.model.Favorite
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -436,6 +437,11 @@ class MainViewModel(
             if (copy) copyFiles(drop.items, drop.targetPath) else moveFiles(drop.items, drop.targetPath)
         }
         dragDrop.clearPendingDrop()
+    }
+
+    /** Copies items straight to the folder another panel shows. */
+    fun copyTo(items: List<FileItem>, targetPath: String) {
+        viewModelScope.launch { copyFiles(items, targetPath) }
     }
 
     fun dismissDrop() = dragDrop.clearPendingDrop()

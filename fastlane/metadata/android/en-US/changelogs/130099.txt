@@ -1,0 +1,4 @@
+- New look: each panel is a folder with its own colored tab
+- "Copy to…": copy what is selected to the folder open in another panel with one tap
+- Side by side, each side has its own tabs, and the two can be swapped
+- New green accent color

@@ -36,9 +36,13 @@ fun DockedPasteBar(
         OperationType.CUT -> R.string.clipboard_move_summary
         else -> R.string.clipboard_copy_summary
     }
-    Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 3.dp) {
+    Surface(
+        modifier = modifier.fillMaxWidth().windowInsetsPadding(dockBottomInsets).padding(8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.large,
+    ) {
         Row(
-            modifier = Modifier.windowInsetsPadding(dockBottomInsets).padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

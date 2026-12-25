@@ -18,7 +18,7 @@ enum class PanelBarPosition { TOP, BOTTOM }
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 
 /** The colour the app is dressed in, unless dynamic colours are on. */
-enum class AccentColor { CYAN, BLUE, PURPLE, SLATE }
+enum class AccentColor { GREEN, CYAN, BLUE, PURPLE, SLATE }
 
 /** A file or folder the user keeps at hand in the drawer. */
 data class Favorite(val path: String, val name: String, val isDirectory: Boolean)
@@ -38,7 +38,7 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Material You colours from the wallpaper (Android 12+). */
     val dynamicColor: Boolean = false,
-    val accentColor: AccentColor = AccentColor.CYAN,
+    val accentColor: AccentColor = AccentColor.GREEN,
     /** In the order they were added. */
     val favorites: List<Favorite> = emptyList(),
     /** Read back and checksum every copied file (slower, safer for big or irreplaceable files). */

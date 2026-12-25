@@ -5,7 +5,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -49,8 +52,8 @@ fun FileList(
         }
         return
     }
-    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        items(items, key = { it.path }) { item ->
+    LazyColumn(modifier = modifier, contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+        itemsIndexed(items, key = { _, item -> item.path }) { index, item ->
             FileItemRow(
                 item = item,
                 selected = item.path in selectedPaths,
@@ -63,10 +66,20 @@ fun FileList(
                 onDropInside = onDropInside,
                 entryCount = folderCounts[item.path],
                 favorite = item.path in favoritePaths,
+                shape = rowShape(first = index == 0, last = index == items.lastIndex),
                 modifier = Modifier.animateItem(),
             )
         }
     }
 }
 
+private fun rowShape(first: Boolean, last: Boolean): Shape {
+    val top = if (first) BLOCK_CORNER else ROW_CORNER
+    val bottom = if (last) BLOCK_CORNER else ROW_CORNER
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
+}
+
+private val ROW_GAP = 2.dp
+private val ROW_CORNER = 4.dp
+private val BLOCK_CORNER = 20.dp
 private val GRID_CELL_MIN_WIDTH = 104.dp

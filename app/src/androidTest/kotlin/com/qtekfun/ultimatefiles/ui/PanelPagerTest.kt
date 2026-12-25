@@ -48,7 +48,6 @@ class PanelPagerTest {
                                 sortOrder = SortOrder(),
                                 viewMode = ViewMode.LIST,
                                 searchQuery = null,
-                                onMenuClick = {},
                                 onSegmentClick = {},
                                 onSearchClick = {},
                                 onSearchQueryChange = {},
