@@ -1,0 +1,1 @@
+The icon on the home screen now says Files. The app keeps its full name, UltimateFiles, in the system settings and inside the app.

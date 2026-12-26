@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-26
+
+### Changed
+- The icon on the home screen now says Files. The app keeps its full name, UltimateFiles, in the system settings and inside the app.
+
 ## [0.13.0] - 2026-12-25
 
 ### Added
