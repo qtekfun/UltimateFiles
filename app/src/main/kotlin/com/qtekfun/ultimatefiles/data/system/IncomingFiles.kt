@@ -44,6 +44,7 @@ class IncomingFiles(
     suspend fun accept(uris: List<Uri>, browseArchives: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             if (uris.isEmpty()) throw IOException("Nothing to save")
+            if (!uris.all(::isFromAnotherApp)) throw IOException("Not a file of another app")
             val root = File(context.cacheDir, "incoming").apply { mkdirs() }
             val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
             root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
@@ -73,6 +74,19 @@ class IncomingFiles(
 
     fun consume() {
         _pending.value = null
+    }
+
+    /**
+     * This app can read its own private folder, so a path inside it or a URI of its own provider would let another app
+     * have it copy its own data.
+     */
+    private fun isFromAnotherApp(uri: Uri): Boolean {
+        if (uri.scheme == "content") {
+            val authority = uri.authority.orEmpty().substringAfterLast('@')
+            return authority.isNotEmpty() && !authority.startsWith(context.packageName)
+        }
+        val file = File(uri.path ?: return false).canonicalFile
+        return uri.scheme == "file" && !file.startsWith(context.dataDir.canonicalFile) && !file.startsWith("/data/data")
     }
 
     private fun File.toItem() = FileItem(path, name, false, length(), lastModified(), MimeTypes.fromName(name))

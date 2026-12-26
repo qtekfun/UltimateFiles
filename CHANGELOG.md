@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.5] - 2026-12-27
+
+### Security
+- When another app asks UltimateFiles to open or receive a file, it can no longer be one of the private files of UltimateFiles.
+
 ## [0.13.4] - 2026-12-27
 
 ### Changed

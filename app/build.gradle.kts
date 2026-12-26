@@ -95,6 +95,12 @@ kotlin {
 }
 
 dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("other libraries ask for one with a known vulnerability (GHSA-xxph-c9ww-hj94)")
+        }
+    }
+
     // sshj and smbj each ask for a different Bouncy Castle, and two of its modules (bcprov 1.85.2 and bcutil 1.84) carry
     // the same classes, which the duplicate-class check refuses. One version of all three keeps them apart.
     constraints {
