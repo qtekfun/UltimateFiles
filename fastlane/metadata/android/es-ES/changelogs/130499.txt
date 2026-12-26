@@ -1,0 +1,2 @@
+- Cierra un panel con la X de su pestaña; la app pregunta antes
+- Con dos paneles a la vista, un botón intercambia los lados

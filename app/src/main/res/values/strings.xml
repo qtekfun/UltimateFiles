@@ -332,7 +332,9 @@
     <string name="action_more_short">More</string>
     <string name="action_copy_to">Copy to %1$s</string>
     <string name="action_copy_to_other">Choose another panel</string>
-    <string name="panel_menu">Panels</string>
+    <string name="panel_close_title">Close panel?</string>
+    <string name="panel_close_message">“%1$s” will no longer be open here. The folder and its files stay as they are.</string>
+    <string name="action_close">Close</string>
     <string name="settings_accent">Accent color</string>
     <string name="accent_green">Green</string>
     <string name="accent_cyan">Cyan</string>

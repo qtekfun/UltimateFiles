@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.4] - 2026-12-27
+
+### Changed
+- Panels are closed with an X on their own tab, and the app asks before closing. The panel menu is gone; side by side, swapping the two sides is now a button.
+
 ## [0.13.3] - 2026-12-26
 
 ### Changed
