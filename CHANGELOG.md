@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-26
+
+### Changed
+- The name under the icon follows the phone's language: Archivos in Spanish.
+
 ## [0.13.1] - 2026-12-26
 
 ### Changed
