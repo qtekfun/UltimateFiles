@@ -22,23 +22,24 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.VerticalSplit
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -64,8 +65,8 @@ internal fun PanelEntry.folderName(): String {
 
 /**
  * The open panels as folder tabs, each in the colour of its panel. The chosen one is taller and joins the folder it
- * belongs to. The button at the end adds a panel; a menu next to it closes the current one and, side by side, swaps the
- * two sides.
+ * belongs to, and has an X to close it. The button at the end adds a panel; side by side, another one swaps the two
+ * sides.
  */
 @Composable
 fun PanelTabs(
@@ -109,26 +110,37 @@ fun PanelTabs(
                     marked = index == shownIndex && isActive,
                     atTop = atTop,
                     onClick = { onSelect(entry.id) },
+                    onClose = onClose.takeIf { index == shownIndex && canClose },
                 )
             }
         }
         IconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.panel_new)) }
-        PanelMenu(canClose, onClose, onSwap)
+        if (onSwap != null) {
+            IconButton(onClick = onSwap) { Icon(Icons.Filled.SwapHoriz, contentDescription = stringResource(R.string.panel_swap)) }
+        }
     }
 }
 
 @Composable
-private fun FolderTab(entry: PanelEntry, selected: Boolean, marked: Boolean, atTop: Boolean, onClick: () -> Unit) {
+private fun FolderTab(
+    entry: PanelEntry,
+    selected: Boolean,
+    marked: Boolean,
+    atTop: Boolean,
+    onClick: () -> Unit,
+    /** Null when the tab has no X: it is not the chosen one, or no more panels can be closed. */
+    onClose: (() -> Unit)?,
+) {
     val state by entry.viewModel.state.collectAsStateWithLifecycle()
     val tone = entry.tone
     Row(
         modifier = Modifier
-            .widthIn(min = 72.dp, max = 200.dp)
+            .widthIn(min = 72.dp, max = if (onClose == null) 200.dp else 232.dp)
             .height(if (selected) TAB_HEIGHT else LOW_TAB_HEIGHT)
             .clip(tabShape(atTop))
             .background(tone.container)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(start = 16.dp, end = if (onClose == null) 16.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
@@ -143,32 +155,29 @@ private fun FolderTab(entry: PanelEntry, selected: Boolean, marked: Boolean, atT
             color = tone.onContainer,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        if (onClose != null) ClosePanelButton(entry.folderName(), tone.onContainer, onClose)
     }
 }
 
+/** The X of a panel's tab. It asks first: it is next to the tab's own touch area, and easy to hit by mistake. */
 @Composable
-private fun PanelMenu(canClose: Boolean, onClose: () -> Unit, onSwap: (() -> Unit)?) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(Icons.Filled.VerticalSplit, contentDescription = stringResource(R.string.panel_menu))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            if (onSwap != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.panel_swap)) },
-                    leadingIcon = { Icon(Icons.Filled.SwapHoriz, contentDescription = null) },
-                    onClick = { open = false; onSwap() },
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.panel_close)) },
-                leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
-                enabled = canClose,
-                onClick = { open = false; onClose() },
-            )
-        }
+internal fun ClosePanelButton(folder: String, tint: Color, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    IconButton(onClick = { asking = true }, modifier = modifier) {
+        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.panel_close), tint = tint, modifier = Modifier.size(18.dp))
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.panel_close_title)) },
+            text = { Text(stringResource(R.string.panel_close_message, folder)) },
+            confirmButton = {
+                TextButton(onClick = { asking = false; onClose() }) { Text(stringResource(R.string.action_close)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 }
 

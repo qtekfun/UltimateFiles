@@ -10,7 +10,7 @@ fidelity in file operations (internal storage and USB OTG), a non-blocking backg
 - **Adaptive layout:**
   - *Portrait / Compact:* a `HorizontalPager` with one panel per page and lateral swipe, plus the panel tabs.
   - *Landscape / Expanded:* two fixed panels side by side; each side has tabs to choose which of the open panels it shows.
-- **Dynamic panels:** each has a tab in its own color; they are created with **+** (in the active panel's folder) and closed from the panel menu,
+- **Dynamic panels:** each has a tab in its own color; they are created with **+** (in the active panel's folder) and closed with the X on their tab, after confirming,
   with undo. The tabs go at the top or the bottom (a setting). Panels and their folders are remembered.
 - **Drag & drop:**
   - In split view, drag files/folders from one panel and drop them in the other (or into a visible subfolder).

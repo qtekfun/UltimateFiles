@@ -172,7 +172,7 @@ private fun SplitPanels(
         listOf(PanelSlot.START to startPanel, PanelSlot.END to endPanel).forEach { (slot, id) ->
             val entry = panels.firstOrNull { it.id == id } ?: return@forEach
             val otherId = if (slot == PanelSlot.START) endPanel else startPanel
-            // The panel on the other side has its tab there; swapping the two is in the menu.
+            // The panel on the other side has its tab there; swapping the two has its own button.
             val choices = panels.filter { it.id != otherId }
             val index = choices.indexOf(entry)
             val tabsState = rememberLazyListState()

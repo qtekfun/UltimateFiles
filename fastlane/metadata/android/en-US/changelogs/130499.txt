@@ -1,0 +1,2 @@
+- Close a panel with the X on its tab; the app asks first
+- Side by side, a button swaps the two sides

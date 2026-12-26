@@ -330,7 +330,9 @@
     <string name="action_more_short">Más</string>
     <string name="action_copy_to">Copiar a %1$s</string>
     <string name="action_copy_to_other">Elegir otro panel</string>
-    <string name="panel_menu">Paneles</string>
+    <string name="panel_close_title">¿Cerrar el panel?</string>
+    <string name="panel_close_message">«%1$s» dejará de estar abierta aquí. La carpeta y sus archivos se quedan como están.</string>
+    <string name="action_close">Cerrar</string>
     <string name="settings_accent">Color de acento</string>
     <string name="accent_green">Verde</string>
     <string name="accent_cyan">Cian</string>
