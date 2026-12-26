@@ -351,4 +351,5 @@
     <string name="category_apks">APK</string>
     <string name="category_recents">Recientes</string>
     <string name="error_category_read_only">No es posible aquí: estos archivos vienen de varias carpetas.</string>
+    <string name="launcher_name">Archivos</string>
 </resources>
