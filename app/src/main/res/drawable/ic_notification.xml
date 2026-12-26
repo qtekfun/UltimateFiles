@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon for the status bar, which only keeps the alpha. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z" />
+    android:viewportWidth="51"
+    android:viewportHeight="51">
+    <group
+        android:translateX="-27.1"
+        android:translateY="-29.1">
+        <path
+            android:fillAlpha="0.6"
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M34.76,64.19A5.16,5.16 0 0 1 31.58,60.29L28,39.96A5.16,5.16 0 0 1 32.18,33.98L41.5,32.34A4.3,4.3 0 0 1 44.95,33.23L48.25,35.95L60.95,33.71A5.16,5.16 0 0 1 66.93,37.9L68.61,47.41L61.11,46.88L59.34,44.53A7.31,7.31 0 0 0 54.01,41.65L44.58,40.99A8.17,8.17 0 0 0 35.86,48.57L34.76,64.19Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M44.37,43.99L53.8,44.65A4.3,4.3 0 0 1 56.93,46.35L59.48,49.79L72.35,50.69A5.16,5.16 0 0 1 77.13,56.19L76.02,72.06A5.16,5.16 0 0 1 70.52,76.85L42.21,74.87A5.16,5.16 0 0 1 37.42,69.37L38.86,48.78A5.16,5.16 0 0 1 44.37,43.99ZM45.52,64.41L54.1,65.01A2.06,2.06 0 0 1 53.81,69.13L45.24,68.53A2.06,2.06 0 0 1 45.52,64.41Z" />
+    </group>
 </vector>
