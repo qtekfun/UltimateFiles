@@ -1,0 +1,13 @@
+{
+  "high": {
+    "certificate: Missing Code Signing certificate": "CI scans the release build before it is signed; the release workflow signs it.",
+    "manifest: Clear text traffic is Enabled For App": "WebDAV servers at home without https: only if the user accepts sending everything unencrypted."
+  },
+  "permission": {
+    "android.permission.MANAGE_EXTERNAL_STORAGE": "It is a file manager.",
+    "android.permission.READ_EXTERNAL_STORAGE": "The same, before Android 11.",
+    "android.permission.WRITE_EXTERNAL_STORAGE": "The same, before Android 11.",
+    "android.permission.POST_NOTIFICATIONS": "Progress of the transfers.",
+    "android.permission.REQUEST_INSTALL_PACKAGES": "Opens an APK with the system's installer, which asks the user."
+  }
+}
