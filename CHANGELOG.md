@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-26
+
+### Changed
+- The notification icon is now the two folders of the app icon.
+
 ## [0.13.2] - 2026-12-26
 
 ### Changed
