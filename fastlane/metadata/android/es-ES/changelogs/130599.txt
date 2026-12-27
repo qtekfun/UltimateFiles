@@ -1,0 +1,1 @@
+Cuando otra app pide a UltimateFiles abrir o recibir un archivo, ya no puede ser uno de los archivos privados de UltimateFiles.
