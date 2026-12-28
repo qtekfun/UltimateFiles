@@ -169,7 +169,7 @@ substitute for a real test on a device.
 
 ## Name and package
 
-The app is called **UltimateFiles**, its application id is `com.qtekfun.ultimatefiles` and the repository is
+The app is called **UltimateFiles**, its application id is `com.alforjadigital.ultimatefiles` and the repository is
 `qtekfun/UltimateFiles`.
 
 Versions published before the rename used a different application id, so Android treats them as another app: the new one

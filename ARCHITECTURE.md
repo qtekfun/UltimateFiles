@@ -11,7 +11,7 @@
 
 ## 2. Modules and Package Structure
 ```text
-com.qtekfun.ultimatefiles/
+com.alforjadigital.ultimatefiles/
 ├── core/
 │   ├── model/             # FileItem, StorageVolume, TransferProgress, TransferStatus, ConflictResolution
 │   ├── datastore/         # Preference persistence (paths, sorting, views)
