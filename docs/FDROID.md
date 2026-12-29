@@ -1,7 +1,7 @@
 # Publishing on F-Droid
 
 The signing and release process (the same as in UltimateDeck) is described in [RELEASING.md](../RELEASING.md); the
-metadata for fdroiddata is in [`fdroid/com.qtekfun.ultimatefiles.yml`](../fdroid/com.qtekfun.ultimatefiles.yml). Status:
+metadata for fdroiddata is in [`fdroid/com.alforjadigital.ultimatefiles.yml`](../fdroid/com.alforjadigital.ultimatefiles.yml). Status:
 
 - **F-Droid policy:** GPL-3.0-or-later, no proprietary dependencies, no analytics or Google Play Services, and no
   dependency metadata block in the APK. sshj, smbj, BouncyCastle, commons-compress, xz and OkHttp are Apache-2.0, MIT, BSD or

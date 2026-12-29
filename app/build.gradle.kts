@@ -22,7 +22,7 @@ fun versionCodeOf(version: String): Int {
 val signingKeystore: String? = System.getenv("UF_KEYSTORE_FILE")
 
 android {
-    namespace = "com.qtekfun.ultimatefiles"
+    namespace = "com.alforjadigital.ultimatefiles"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatefiles"
+        applicationId = "com.alforjadigital.ultimatefiles"
         minSdk = 26
         targetSdk = 35
         versionCode = versionCodeOf(appVersion)

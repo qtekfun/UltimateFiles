@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.6] - 2026-12-29
+
+### Changed
+- New package name: `com.alforjadigital.ultimatefiles`. Android sees a new app: it installs next to the old one and does not take its data.
+
 ## [0.13.5] - 2026-12-27
 
 ### Security

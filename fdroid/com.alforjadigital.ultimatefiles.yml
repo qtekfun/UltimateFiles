@@ -1,0 +1,142 @@
+Categories:
+  - System
+License: GPL-3.0-or-later
+AuthorName: qtekfun
+SourceCode: https://github.com/qtekfun/UltimateFiles
+IssueTracker: https://github.com/qtekfun/UltimateFiles/issues
+Changelog: https://github.com/qtekfun/UltimateFiles/blob/HEAD/CHANGELOG.md
+
+AutoName: UltimateFiles
+
+RepoType: git
+Repo: https://github.com/qtekfun/UltimateFiles.git
+Binaries: https://github.com/qtekfun/UltimateFiles/releases/download/v%v/UltimateFiles-%v.apk
+
+Builds:
+  - versionName: 0.3.0
+    versionCode: 30099
+    commit: 432bf5567035d492c9b25c4632b4ad94dea218f3
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.4.0
+    versionCode: 40099
+    commit: efc333730d503e7bf06ae571f61da4b655ec1314
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.4.1
+    versionCode: 40199
+    commit: 5be34608158537fcc904ec07d2947c177a9dbec0
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.5.0
+    versionCode: 50099
+    commit: 576fe6bedbcb2e3493d4edf0c3d49d8b0c7e498d
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.6.0
+    versionCode: 60099
+    commit: 4f684599a872885c827e7bf4874020bf241dcf8c
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.6.1
+    versionCode: 60199
+    commit: 013a8a855047e305616ac5f069401bf7df4f6946
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.6.2
+    versionCode: 60299
+    commit: 414d8af4249595325ba01a8d4d4744f2b279b1c3
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.7.0
+    versionCode: 70099
+    commit: 9d671eae56a66cde09ea2d8a3c30a507c236af14
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.8.0
+    versionCode: 80099
+    commit: 4f776ed1d5e941c2f374985f3b4b5a8211e5a1d6
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.9.0
+    versionCode: 90099
+    commit: 573b423b9a27fba920347b01c36060f7915f8a1f
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.10.0
+    versionCode: 100099
+    commit: b526b5c54a73f1f25630939cd5f24d0ae735cf7f
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+  - versionName: 0.10.1
+    versionCode: 100199
+    commit: 722ee748f81b9cadbe7b56da4e166662ef95340f
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: 3a16d299ac967ae8ffe300671a5aee6b0704f5889f16e77139a177fc70d13ed3
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 0.10.1
+CurrentVersionCode: 100199
