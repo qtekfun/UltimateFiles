@@ -8,12 +8,12 @@ useDefault = true
 [[allowlists]]
 description = "Public SHA-256 of the signing certificate, which F-Droid pins (not a secret)"
 condition = "AND"
-paths = ['''^fdroid/com\.alforjadigital\.[a-z]+\.yml$''']
+paths = ['''^fdroid/com\.(qtekfun|alforjadigital)\.[a-z]+\.yml$''']
 regexTarget = "line"
 regexes = ['''AllowedAPKSigningKeys''']
 
 [[allowlists]]
 description = "Key generated for the SFTP tests; no server accepts it"
 paths = [
-  '''^app/src/test/kotlin/com/alforjadigital/ultimatefiles/data/network/SftpTest\.kt$''',
+  '''^app/src/test/kotlin/com/(qtekfun|alforjadigital)/ultimatefiles/data/network/SftpTest\.kt$''',
 ]
