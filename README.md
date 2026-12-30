@@ -161,7 +161,7 @@ substitute for a real test on a device.
 - `release.yml`: a `vX.Y.Z` tag publishes the **official release** (`UltimateFiles-X.Y.Z.apk`, signed with the project key,
   notes taken from `CHANGELOG.md`; it fails without the `UF_*` secrets).
   How to sign and publish: [RELEASING.md](RELEASING.md).
-- `reproducible.yml`: builds the release twice from different directories and compares the APKs.
+- `reproducible.yml`: every week and by hand, builds the release twice from different directories and compares the APKs.
 - Renovate: libraries, Gradle and the actions and tools of the CI, weekly.
 - Versioning: `appVersion` in `gradle.properties`; `versionCode` is derived from it.
 

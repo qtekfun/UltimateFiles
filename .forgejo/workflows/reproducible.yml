@@ -3,13 +3,11 @@ name: Reproducible build
 # F-Droid can publish the APK signed with the project's own key only if building the same source gives the same
 # bytes (signature aside). This builds the release APK twice, from two different directories and with nothing
 # cached, and compares everything but META-INF. That signing adds nothing else is checked in every release.
+# Not on pull requests: next to the CI, two builds do not fit in the memory of the machine. Run it by hand on
+# the branch when the build changes.
 on:
-  pull_request:
-    paths:
-      - "gradle/**"
-      - "**.gradle.kts"
-      - "gradle.properties"
-      - ".forgejo/workflows/reproducible.yml"
+  schedule:
+    - cron: "23 4 * * 0"
   workflow_dispatch:
 
 concurrency:
