@@ -7,7 +7,7 @@ metadata for fdroiddata is in [`fdroid/com.alforjadigital.ultimatefiles.yml`](..
   dependency metadata block in the APK. sshj, smbj, BouncyCastle, commons-compress, xz and OkHttp are Apache-2.0, MIT, BSD or
   public domain.
 - **Reproducible build:** the `reproducible.yml` workflow builds twice, without cache and from different directories, and
-  compares the unsigned APKs with `apksigcopier`, which is what F-Droid does. Without a key, `assembleRelease` leaves the
+  compares the unsigned APKs. Every release also checks that signing changed nothing else. Without a key, `assembleRelease` leaves the
   APK unsigned. It does not replace F-Droid's review: their server uses its own environment (the recipe installs JDK 21).
 - **Listing:** `fastlane/metadata/android/<locale>/` (en-US and es-ES) with texts, icon and `changelogs/<versionCode>.txt`.
   **Screenshots are still missing** (`images/phoneScreenshots/`).

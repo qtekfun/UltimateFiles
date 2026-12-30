@@ -6,8 +6,6 @@
 
 **A free, dual-panel file manager for Android, built for huge files and for moving things to your own cloud.**
 
-[![CI](https://github.com/qtekfun/UltimateFiles/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateFiles/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/qtekfun/UltimateFiles?sort=semver)](https://github.com/qtekfun/UltimateFiles/releases/latest)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)
 
@@ -138,7 +136,7 @@ extra battery manager of their own; if copies still stop, look for UltimateFiles
 
 ## Install
 
-- **Releases:** download the signed APK from the [latest release](https://github.com/qtekfun/UltimateFiles/releases/latest).
+- **Releases:** download the signed APK from [alforjadigital.com](https://alforjadigital.com).
   Releases are signed with the project key; check the certificate with
   `apksigner verify --print-certs UltimateFiles-X.Y.Z.apk`.
 - **F-Droid:** the build recipe lives in [`fdroid/`](fdroid) and is being submitted. See [docs/FDROID.md](docs/FDROID.md).
@@ -158,19 +156,18 @@ substitute for a real test on a device.
 ## CI/CD
 
 - `ci.yml`: tests, version check, lint, debug APK and a release build on every PR and push to `master`.
-- `ui-tests.yml`: instrumented Compose UI tests on an emulator.
-- GitGuardian: secret scanning through its GitHub app, with no workflow or API key.
+- `ci.yml` also looks for known vulnerabilities in the libraries, analyses the APK and searches the history for secrets.
+- The instrumented Compose UI tests need a device or an emulator, which the CI does not have: `./gradlew connectedDebugAndroidTest`.
 - `release.yml`: a `vX.Y.Z` tag publishes the **official release** (`UltimateFiles-X.Y.Z.apk`, signed with the project key,
   notes taken from `CHANGELOG.md`; it fails without the `UF_*` secrets).
   How to sign and publish: [RELEASING.md](RELEASING.md).
-- `reproducible.yml`: builds the release twice from different directories and compares the APKs the way F-Droid does.
-- Dependabot: Gradle and GitHub Actions, weekly.
+- `reproducible.yml`: builds the release twice from different directories and compares the APKs.
+- Renovate: libraries, Gradle and the actions and tools of the CI, weekly.
 - Versioning: `appVersion` in `gradle.properties`; `versionCode` is derived from it.
 
 ## Name and package
 
-The app is called **UltimateFiles**, its application id is `com.alforjadigital.ultimatefiles` and the repository is
-`qtekfun/UltimateFiles`.
+The app is called **UltimateFiles**, its application id is `com.alforjadigital.ultimatefiles`.
 
 Versions published before the rename used a different application id, so Android treats them as another app: the new one
 installs next to it and does not inherit its settings or accounts. To carry your data over, export a backup from the old
