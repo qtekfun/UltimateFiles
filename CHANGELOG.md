@@ -4,6 +4,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.7] - 2026-12-30
+
+### Changed
+- Built, signed and published from the project's own server.
+
 ## [0.13.6] - 2026-12-29
 
 ### Changed
