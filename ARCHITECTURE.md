@@ -3,7 +3,7 @@
 ## 1. Tech Stack
 - **Language:** Kotlin 2.x
 - **UI:** Jetpack Compose + Material 3 + WindowSizeClass
-- **SDKs:** Min SDK 26 | Target SDK 35
+- **SDKs:** Min SDK 26 | Target SDK 36
 - **DI:** Koin (lightweight, no invasive code generation)
 - **Concurrency:** Kotlin Coroutines + Flow / StateFlow
 - **Configuration:** Jetpack DataStore Preferences
