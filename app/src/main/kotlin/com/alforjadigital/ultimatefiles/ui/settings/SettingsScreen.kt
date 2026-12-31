@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Image
@@ -33,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.annotation.StringRes
@@ -146,7 +144,6 @@ fun SettingsScreen(
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val uriHandler = LocalUriHandler.current
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -281,20 +278,11 @@ fun SettingsScreen(
                     leadingContent = { Icon(Icons.Filled.Gavel, contentDescription = null) },
                     colors = rowColors(),
                 )
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_about_source)) },
-                    supportingContent = { Text(SOURCE_URL.removePrefix("https://")) },
-                    leadingContent = { Icon(Icons.Filled.Code, contentDescription = null) },
-                    colors = rowColors(),
-                    modifier = Modifier.clickable { uriHandler.openUri(SOURCE_URL) },
-                )
             }
             Spacer(Modifier.height(8.dp))
         }
     }
 }
-
-private const val SOURCE_URL = "https://github.com/qtekfun/UltimateFiles"
 
 @Composable
 private fun rowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
