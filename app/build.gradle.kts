@@ -29,7 +29,7 @@ android {
     defaultConfig {
         applicationId = "com.alforjadigital.ultimatefiles"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = versionCodeOf(appVersion)
         versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
