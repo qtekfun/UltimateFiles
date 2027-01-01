@@ -1,5 +1,6 @@
 package com.alforjadigital.ultimatefiles.data.network
 
+import com.alforjadigital.ultimatefiles.core.closeQuietly
 import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.SmbConfig
 import com.hierynomus.smbj.auth.AuthenticationContext
@@ -20,10 +21,10 @@ class SmbShareHandle(
     val isOpen: Boolean get() = connection.isConnected && share.isConnected
 
     override fun close() {
-        runCatching { share.close() }
-        runCatching { session.close() }
-        runCatching { connection.close() }
-        runCatching { client.close() }
+        share.closeQuietly()
+        session.closeQuietly()
+        connection.closeQuietly()
+        client.closeQuietly()
     }
 }
 
@@ -42,7 +43,7 @@ class SmbConnector {
             val disk = session.connectShare(share) as? DiskShare ?: throw IOException("$share is not a file share")
             return SmbShareHandle(client, connection, session, disk)
         } catch (e: Exception) {
-            runCatching { client.close() }
+            client.closeQuietly()
             throw e
         }
     }

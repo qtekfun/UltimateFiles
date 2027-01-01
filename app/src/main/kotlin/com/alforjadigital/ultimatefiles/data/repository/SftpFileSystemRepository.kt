@@ -1,5 +1,6 @@
 package com.alforjadigital.ultimatefiles.data.repository
 
+import com.alforjadigital.ultimatefiles.core.closeQuietly
 import com.alforjadigital.ultimatefiles.core.model.AccountProtocol
 import com.alforjadigital.ultimatefiles.core.model.FileItem
 import com.alforjadigital.ultimatefiles.core.model.StorageKind
@@ -9,6 +10,13 @@ import com.alforjadigital.ultimatefiles.core.util.MimeTypes
 import com.alforjadigital.ultimatefiles.data.network.SshConnector
 import com.alforjadigital.ultimatefiles.domain.repository.AccountRepository
 import com.alforjadigital.ultimatefiles.domain.repository.FileSystemRepository
+import java.io.FilterInputStream
+import java.io.FilterOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.EnumSet
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -18,13 +26,6 @@ import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.OpenMode
 import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.SFTPClient
-import java.io.FilterInputStream
-import java.io.FilterOutputStream
-import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
-import java.util.EnumSet
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * [FileSystemRepository] over SFTP for every SFTP account. Paths look like `sftp://<accountId>/<folder>/<file>`,
@@ -148,8 +149,8 @@ class SftpFileSystemRepository(
             try {
                 closeStream()
             } finally {
-                runCatching { file.close() }
-                runCatching { sftp.close() }
+                file.closeQuietly()
+                sftp.closeQuietly()
             }
         }
     }
@@ -188,7 +189,7 @@ class SftpFileSystemRepository(
         try {
             return block(sftp).also { ok = true }
         } finally {
-            if (!keepOpen || !ok) runCatching { sftp.close() }
+            if (!keepOpen || !ok) sftp.closeQuietly()
         }
     }
 
@@ -205,7 +206,7 @@ class SftpFileSystemRepository(
 
     /** Closes the connection kept for an account whose data has just been changed, so the next call uses the new data. */
     fun forget(accountId: String) {
-        connections.remove(accountId)?.let { runCatching { it.close() } }
+        connections.remove(accountId)?.closeQuietly()
     }
 
     /** The account's home directory joined with [relative]; the home is asked once per channel, which is cheap. */

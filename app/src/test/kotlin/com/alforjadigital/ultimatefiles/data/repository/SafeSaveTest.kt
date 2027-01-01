@@ -53,12 +53,13 @@ class SafeSaveTest {
         val dir = File(folder.root, "backups")
         val guard = GuardedOverwrite(dir)
 
-        runCatching {
+        val result = runCatching {
             guard.overwrite("doc", "replacement".toByteArray(), read = { content }) {
                 content = ByteArray(0)
                 throw IOException("unplugged")
             }
         }
+        assertTrue(result.isFailure)
         assertEquals("original", String(guard.pendingBackup("doc")!!))
 
         guard.overwrite("doc", "again".toByteArray(), read = { content }) { content = it }

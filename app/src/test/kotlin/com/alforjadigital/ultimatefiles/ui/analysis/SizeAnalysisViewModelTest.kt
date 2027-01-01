@@ -78,7 +78,7 @@ class SizeAnalysisViewModelTest {
         viewModel.start(tmp.root.path, "Internal")
         val root = done().current
         val file = root.children!!.first { it.item.name == "a.bin" }
-        val deepInSub = root.children!!.first { it.item.name == "sub" }.children!!.first { it.item.name == "deep" }
+        val deepInSub = root.children.first { it.item.name == "sub" }.children!!.first { it.item.name == "deep" }
 
         viewModel.open(file)
         viewModel.open(deepInSub)

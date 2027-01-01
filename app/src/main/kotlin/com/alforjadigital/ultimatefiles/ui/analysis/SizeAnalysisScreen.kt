@@ -221,7 +221,7 @@ private fun ResultRow(
         ListItem(
             colors = ListItemDefaults.colors(containerColor = if (menuOpen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
             leadingContent = { if (node.isOther) OtherTile() else FileLeading(node.item, selected = false) },
-            headlineContent = {
+            content = {
                 Text(
                     text = if (node.isOther) {
                         LocalResources.current.getQuantityString(R.plurals.analysis_other, node.folded, node.folded)

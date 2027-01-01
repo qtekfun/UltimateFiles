@@ -177,7 +177,7 @@ fun SettingsScreen(
                                 onClick = { onThemeMode(mode) },
                             ),
                             colors = rowColors(),
-                            headlineContent = { Text(stringResource(mode.labelRes())) },
+                            content = { Text(stringResource(mode.labelRes())) },
                             supportingContent = if (description != null) {
                                 { Text(stringResource(description)) }
                             } else {
@@ -195,7 +195,7 @@ fun SettingsScreen(
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.settings_dynamic_color)) },
+                        content = { Text(stringResource(R.string.settings_dynamic_color)) },
                         supportingContent = { Text(stringResource(R.string.settings_dynamic_color_summary)) },
                         trailingContent = { Switch(checked = preferences.dynamicColor, onCheckedChange = null) },
                         colors = rowColors(),
@@ -217,7 +217,7 @@ fun SettingsScreen(
                                 onClick = { onPanelBarPosition(position) },
                             ),
                             colors = rowColors(),
-                            headlineContent = { Text(stringResource(position.labelRes())) },
+                            content = { Text(stringResource(position.labelRes())) },
                             leadingContent = { RadioButton(selected = preferences.panelBarPosition == position, onClick = null) },
                         )
                     }
@@ -225,7 +225,7 @@ fun SettingsScreen(
             }
             SettingsGroup(R.string.settings_thumbnails, Icons.Filled.Image) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_thumbnails_network)) },
+                    content = { Text(stringResource(R.string.settings_thumbnails_network)) },
                     supportingContent = { Text(stringResource(R.string.settings_thumbnails_network_summary)) },
                     trailingContent = { Switch(checked = preferences.thumbnailsOnNetwork, onCheckedChange = null) },
                     colors = rowColors(),
@@ -238,7 +238,7 @@ fun SettingsScreen(
             }
             SettingsGroup(R.string.settings_transfers, Icons.Filled.SwapHoriz) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_verify_copies)) },
+                    content = { Text(stringResource(R.string.settings_verify_copies)) },
                     supportingContent = { Text(stringResource(R.string.settings_verify_copies_summary)) },
                     trailingContent = { Switch(checked = preferences.verifyCopies, onCheckedChange = null) },
                     colors = rowColors(),
@@ -252,14 +252,14 @@ fun SettingsScreen(
             ReliabilitySection()
             SettingsGroup(R.string.settings_backup, Icons.Filled.Backup) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_export)) },
+                    content = { Text(stringResource(R.string.settings_export)) },
                     supportingContent = { Text(stringResource(R.string.settings_export_summary)) },
                     leadingContent = { Icon(Icons.Filled.Upload, contentDescription = null) },
                     colors = rowColors(),
                     modifier = Modifier.clickable { showExport = true },
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_import)) },
+                    content = { Text(stringResource(R.string.settings_import)) },
                     supportingContent = { Text(stringResource(R.string.settings_import_summary)) },
                     leadingContent = { Icon(Icons.Filled.Download, contentDescription = null) },
                     colors = rowColors(),
@@ -268,12 +268,12 @@ fun SettingsScreen(
             }
             SettingsGroup(R.string.settings_about, Icons.Filled.Info) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_version, versionName)) },
+                    content = { Text(stringResource(R.string.settings_version, versionName)) },
                     leadingContent = { Icon(Icons.Filled.Tag, contentDescription = null) },
                     colors = rowColors(),
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_about_license)) },
+                    content = { Text(stringResource(R.string.settings_about_license)) },
                     supportingContent = { Text(stringResource(R.string.settings_about_license_summary)) },
                     leadingContent = { Icon(Icons.Filled.Gavel, contentDescription = null) },
                     colors = rowColors(),

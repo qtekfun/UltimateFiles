@@ -105,10 +105,12 @@ class IncomingFiles(
 
     private fun displayName(uri: Uri): String {
         if (uri.scheme == "content") {
-            runCatching {
+            try {
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
                     if (cursor.moveToFirst()) cursor.getString(0)?.takeIf { it.isNotBlank() }?.let { return it.substringAfterLast('/') }
                 }
+            } catch (_: Exception) {
+                // Another app answers: without a name from it, the address has one.
             }
         }
         return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "file"
