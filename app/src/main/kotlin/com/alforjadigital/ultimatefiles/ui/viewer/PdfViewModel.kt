@@ -12,7 +12,6 @@ import com.alforjadigital.ultimatefiles.domain.repository.ReadingPositionStore
 import com.alforjadigital.ultimatefiles.domain.usecase.Zoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -89,7 +88,7 @@ class PdfViewModel(
     }
 
     fun remember(position: ReadingPosition) {
-        viewModelScope.launch(NonCancellable) { positions.save(path, position) }
+        launchSurviving { positions.save(path, position) }
     }
 
     override fun onCleared() {

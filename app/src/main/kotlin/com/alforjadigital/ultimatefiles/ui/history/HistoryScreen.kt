@@ -133,7 +133,7 @@ private fun HistoryRow(entry: HistoryEntry) {
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(entry.finishedAtMillis)),
     ).joinToString(" · ")
     ListItem(
-        headlineContent = { Text(stringResource(title, subject)) },
+        content = { Text(stringResource(title, subject)) },
         supportingContent = { Text(details) },
         leadingContent = {
             Icon(
@@ -178,7 +178,7 @@ private fun RunningRow(
         remaining?.let { stringResource(R.string.transfer_remaining, formatDuration(it)) },
     ).joinToString(" · ")
     ListItem(
-        headlineContent = { Text(task.runningTitle()) },
+        content = { Text(task.runningTitle()) },
         supportingContent = {
             Column {
                 if (progress != null && progress.currentName.isNotEmpty()) {
@@ -212,7 +212,7 @@ private fun RunningRow(
 @Composable
 private fun QueuedRow(task: TransferSummary) {
     ListItem(
-        headlineContent = { Text(task.runningTitle()) },
+        content = { Text(task.runningTitle()) },
         supportingContent = { Text(stringResource(R.string.history_queued)) },
         leadingContent = { Icon(Icons.Filled.Schedule, contentDescription = null) },
     )

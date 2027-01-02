@@ -19,8 +19,8 @@ import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +53,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alforjadigital.ultimatefiles.R
 import com.alforjadigital.ultimatefiles.domain.usecase.PlaybackMath
+import com.alforjadigital.ultimatefiles.ui.components.ValueSlider
 import kotlinx.coroutines.delay
 
 private const val CONTROLS_TIMEOUT_MILLIS = 3500L
@@ -119,7 +119,7 @@ private fun PlayerControls(viewModel: MediaViewModel, state: PlayerState) {
     val seekLabel = stringResource(R.string.player_seek)
     Surface(tonalElevation = 3.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Slider(
+            ValueSlider(
                 value = position.toFloat().coerceIn(0f, duration.toFloat()),
                 onValueChange = { dragged = it },
                 onValueChangeFinished = {

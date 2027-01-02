@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 UltimateFiles contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 name: CI
 
 on:
@@ -16,44 +19,51 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: [self-hosted, alforja]
-    timeout-minutes: 30
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Lint the workflows and the scripts of the CI
+        run: |
+          tools/ci/install-tools.sh actionlint
+          actionlint -color
+
+      - name: Test the upload to Google Play
+        run: python3 -m unittest discover -s tools/release
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+
+      - name: Android SDK
+        run: tools/ci/install-android-sdk.sh
+
       - name: Check version files
         run: ./scripts/check-version.sh
-      - name: Lint
-        run: ./gradlew lintDebug
-      - name: Assemble debug APK
-        run: ./gradlew assembleDebug
-      # R8 only runs on release builds: this catches missing keep rules before a merge to master publishes one.
-      - name: Assemble release APK
-        run: ./gradlew assembleRelease
+
+      - name: Check and build
+        run: ./gradlew check assembleDebug
+
       - name: Upload reports
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports
           path: |
             app/build/reports/
-            app/build/test-results/
-          if-no-files-found: ignore
-      - name: Upload debug APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: UltimateFiles-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+            build/reports/
+          retention-days: 14
 
       - name: Release APK and its libraries, for the apk-security job
         run: |
+          ./gradlew assembleRelease
           mkdir -p build/scan
           ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > build/scan/dependencies.txt
           cp app/build/outputs/apk/release/app-release*.apk build/scan/app.apk
@@ -67,8 +77,8 @@ jobs:
 
   # After the build, over the very APK it made: nothing is compiled twice.
   apk-security:
-    needs: build
-    runs-on: [self-hosted, alforja]
+    needs: check
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,6 +89,9 @@ jobs:
         with:
           name: apk-to-scan
           path: build/scan
+
+      - name: gitleaks and osv-scanner
+        run: tools/ci/install-tools.sh gitleaks osv-scanner
 
       - name: Known vulnerabilities in the libraries
         run: tools/security/scan-deps.sh build/scan/dependencies.txt
@@ -98,7 +111,7 @@ jobs:
           retention-days: 7
 
   secrets:
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,9 +119,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # gitleaks v8.30.1, by digest: every commit of the branch.
+      # Every commit of the branch.
       - name: gitleaks
         run: |
-          docker run --rm -v "$PWD:/repo" -w /repo \
-            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
-            git --redact --verbose --no-banner /repo
+          tools/ci/install-tools.sh gitleaks
+          gitleaks git --redact --verbose --no-banner .

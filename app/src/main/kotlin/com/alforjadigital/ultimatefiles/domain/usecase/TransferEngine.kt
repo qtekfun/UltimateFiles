@@ -185,8 +185,8 @@ class TransferEngine(
         private suspend fun finalizePart(targetDir: String, partName: String, finalName: String) {
             listings.remove(targetDir)
             val part = findPart(targetDir, partName) ?: throw IOException("Temporary file $partName vanished")
-            findExisting(targetDir, finalName)?.let { repository.delete(listOf(it)).getOrThrow() }
-            repository.rename(part, finalName).getOrThrow()
+            findExisting(targetDir, finalName)?.let { repository.delete(listOf(it)).onFailure { e -> throw e } }
+            repository.rename(part, finalName).onFailure { e -> throw e }
             listings.remove(targetDir)
         }
 

@@ -36,7 +36,7 @@ class WebDavClient(
             .authorized(session).build()
         http.newCall(request).execute().use { response ->
             ensureSuccess(response, label)
-            WebDavXml.parse(response.body!!.byteStream(), session)
+            WebDavXml.parse(response.body.byteStream(), session)
         }
     }
 
@@ -206,7 +206,7 @@ class WebDavClient(
                 throw e
             }
             response = answer
-            body = answer.body!!.byteStream()
+            body = answer.body.byteStream()
         }
 
         override fun read(): Int {

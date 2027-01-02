@@ -72,7 +72,11 @@ internal class FakeNextcloud(
             try {
                 handle(exchange)
             } catch (e: Exception) {
-                runCatching { exchange.sendResponseHeaders(500, -1) }
+                try {
+                    exchange.sendResponseHeaders(500, -1)
+                } catch (_: java.io.IOException) {
+                    // The client has gone.
+                }
             } finally {
                 exchange.close()
             }

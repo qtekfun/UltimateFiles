@@ -120,7 +120,13 @@ class LocalFileSystemRepository(
                 it.fd.sync()
             }
             // Not every file system has POSIX permissions; the save is still valid without them.
-            runCatching { Files.setPosixFilePermissions(temp.toPath(), Files.getPosixFilePermissions(target.toPath())) }
+            try {
+                Files.setPosixFilePermissions(temp.toPath(), Files.getPosixFilePermissions(target.toPath()))
+            } catch (_: UnsupportedOperationException) {
+                // No permissions to keep.
+            } catch (_: IOException) {
+                // The file system refuses them.
+            }
             Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } finally {
             temp.delete()

@@ -11,10 +11,10 @@ import com.alforjadigital.ultimatefiles.domain.usecase.EditHistory
 import com.alforjadigital.ultimatefiles.domain.usecase.TextDocument
 import com.alforjadigital.ultimatefiles.domain.usecase.TextReadOnly
 import com.alforjadigital.ultimatefiles.domain.usecase.TextSearch
+import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +23,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.InputStream
 
 enum class EditorError { LOAD, SAVE, ENCODING }
 
@@ -95,7 +94,7 @@ class TextEditorViewModel(
             val backup = repository.interruptedSaveBackup(item)
                 ?.let { withContext(dispatcher) { TextDocument.decode(it, item.isWritable) } }
             val recovered = backup != null && backup.readOnly == null && backup.text != onDisk.text
-            val shown = if (recovered) backup!! else onDisk
+            val shown = if (recovered) backup else onDisk
             document = shown
             savedText = onDisk.text
             history = EditHistory(shown.text)
@@ -194,7 +193,7 @@ class TextEditorViewModel(
     private fun persist() {
         if (!editable()) return
         // Not cancellable: it must finish even if the editor is being destroyed.
-        viewModelScope.launch(NonCancellable) {
+        launchSurviving {
             draftLock.withLock {
                 val current = _state.value
                 if (current.dirty && !current.closed) drafts.save(path, field.text.toString()) else drafts.delete(path)

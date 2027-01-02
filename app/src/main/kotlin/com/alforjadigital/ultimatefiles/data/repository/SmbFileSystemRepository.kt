@@ -1,5 +1,6 @@
 package com.alforjadigital.ultimatefiles.data.repository
 
+import com.alforjadigital.ultimatefiles.core.closeQuietly
 import com.alforjadigital.ultimatefiles.core.model.AccountProtocol
 import com.alforjadigital.ultimatefiles.core.model.FileItem
 import com.alforjadigital.ultimatefiles.core.model.StorageKind
@@ -15,9 +16,6 @@ import com.hierynomus.msfscc.FileAttributes
 import com.hierynomus.mssmb2.SMB2CreateDisposition
 import com.hierynomus.mssmb2.SMB2ShareAccess
 import com.hierynomus.protocol.commons.EnumWithValue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 import java.io.FilterInputStream
 import java.io.FilterOutputStream
 import java.io.IOException
@@ -25,6 +23,9 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.EnumSet
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * [FileSystemRepository] over SMB (Windows shares, Samba, NAS) for every SMB account. Paths look like
@@ -150,7 +151,7 @@ class SmbFileSystemRepository(
                 try {
                     super.close()
                 } finally {
-                    runCatching { file.close() }
+                    file.closeQuietly()
                 }
             }
         }
@@ -182,7 +183,7 @@ class SmbFileSystemRepository(
                 try {
                     super.close()
                 } finally {
-                    runCatching { file.close() }
+                    file.closeQuietly()
                 }
             }
         }

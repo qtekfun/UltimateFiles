@@ -51,7 +51,7 @@ class NextcloudLoginFlow(
         }
         response.use {
             if (!it.isSuccessful) throw WebDavException(it.code, "Login flow not available (${it.code})")
-            val json = JSONObject(it.body!!.string())
+            val json = JSONObject(it.body.string())
             val poll = json.getJSONObject("poll")
             val start = LoginFlowStart(json.getString("login"), poll.getString("endpoint"), poll.getString("token"), trust)
             if (httpsOnly && !(start.loginUrl.startsWith("https://") && start.pollEndpoint.startsWith("https://"))) {
@@ -82,7 +82,7 @@ class NextcloudLoginFlow(
             when {
                 response.code == 404 -> null
                 response.isSuccessful -> {
-                    val json = JSONObject(response.body!!.string())
+                    val json = JSONObject(response.body.string())
                     LoginFlowCredentials(
                         server = json.getString("server").trimEnd('/'),
                         loginName = json.getString("loginName"),

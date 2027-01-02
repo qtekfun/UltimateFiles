@@ -3,53 +3,54 @@ package com.alforjadigital.ultimatefiles.ui.components
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
-import com.alforjadigital.ultimatefiles.data.network.InvalidKeyFileException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.FilterChip
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.alforjadigital.ultimatefiles.R
 import com.alforjadigital.ultimatefiles.core.model.AccountProtocol
+import com.alforjadigital.ultimatefiles.core.model.ConnectionProblemKind
 import com.alforjadigital.ultimatefiles.core.model.WebDavAccount
 import com.alforjadigital.ultimatefiles.data.network.AccountEditing
-import com.alforjadigital.ultimatefiles.core.model.ConnectionProblemKind
 import com.alforjadigital.ultimatefiles.data.network.ConnectionProblems
 import com.alforjadigital.ultimatefiles.data.network.HostKeyChangedException
 import com.alforjadigital.ultimatefiles.data.network.InsecureServerException
-import com.alforjadigital.ultimatefiles.data.network.UntrustedHostKeyException
+import com.alforjadigital.ultimatefiles.data.network.InvalidKeyFileException
 import com.alforjadigital.ultimatefiles.data.network.InvalidServerUrlException
+import com.alforjadigital.ultimatefiles.data.network.LoginFlowExpiredException
 import com.alforjadigital.ultimatefiles.data.network.TrustChoice
 import com.alforjadigital.ultimatefiles.data.network.UntrustedCertificateException
-import com.alforjadigital.ultimatefiles.data.network.LoginFlowExpiredException
+import com.alforjadigital.ultimatefiles.data.network.UntrustedHostKeyException
 import com.alforjadigital.ultimatefiles.data.network.WebDavException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
 /**
@@ -145,7 +146,9 @@ fun AddAccountDialog(
     var host by remember { mutableStateOf(form?.host.orEmpty()) }
     var port by remember { mutableStateOf(form?.port?.takeIf { it > 0 }?.toString() ?: "22") }
     var user by remember { mutableStateOf(form?.username.orEmpty()) }
-    var password by remember { mutableStateOf("") }
+    // Not saveable: a password must not end up in the saved state of the screen.
+    val passwordField = remember { TextFieldState() }
+    val password = passwordField.text.toString()
     var hostKey by remember { mutableStateOf<UntrustedHostKeyException?>(null) }
     var server by remember { mutableStateOf(form?.server.orEmpty()) }
     var label by remember { mutableStateOf(form?.label.orEmpty()) }
@@ -334,9 +337,8 @@ fun AddAccountDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
+                    OutlinedSecureTextField(
+                        state = passwordField,
                         enabled = !busy,
                         label = { Text(stringResource(if (sftp && useKey) R.string.account_key_passphrase else R.string.account_password)) },
                         supportingText = if (edit != null) {
@@ -344,9 +346,6 @@ fun AddAccountDialog(
                         } else {
                             null
                         },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (sftp) {

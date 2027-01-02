@@ -3,6 +3,8 @@ package com.alforjadigital.ultimatefiles.domain.usecase
 import com.alforjadigital.ultimatefiles.core.model.AnalysisProgress
 import com.alforjadigital.ultimatefiles.data.repository.LocalFileSystemRepository
 import com.alforjadigital.ultimatefiles.domain.repository.FileSystemRepository
+import java.io.File
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -16,15 +18,15 @@ import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SizeAnalyzerTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private val repo by lazy { LocalFileSystemRepository(tmp.root, "Internal") { null } }
 
     private fun file(path: String, bytes: Int): File = File(tmp.root, path).apply {
-        parentFile.mkdirs()
+        parentFile!!.mkdirs()
         writeBytes(ByteArray(bytes))
     }
 
@@ -41,7 +43,7 @@ class SizeAnalyzerTest {
         assertEquals(450L, root.bytes)
         assertEquals(3, root.files)
         assertEquals(listOf("sub", "a.bin", "empty"), root.children!!.map { it.item.name })
-        val sub = root.children!!.first()
+        val sub = root.children.first()
         assertEquals(350L, sub.bytes)
         assertEquals(2, sub.files)
         assertEquals(listOf("b.bin", "deep"), sub.children!!.map { it.item.name })
@@ -115,7 +117,7 @@ class SizeAnalyzerTest {
         for (i in 1..5) file("p/f$i.bin", 10)
         val reports = mutableListOf<AnalysisProgress>()
 
-        SizeAnalyzer(repo, clockMillis = { 1_000L }).analyze(tmp.root.path) { reports += it }.getOrThrow()
+        SizeAnalyzer(repo, clockMillis = { 1_000L }).analyze(tmp.root.path) { reports += it }.onFailure { e -> throw e }
 
         assertEquals("the first report and the final one only", 2, reports.size)
         assertEquals(5, reports.last().files)
@@ -123,7 +125,7 @@ class SizeAnalyzerTest {
 
         var now = 0L
         val frequent = mutableListOf<AnalysisProgress>()
-        SizeAnalyzer(repo, clockMillis = { now += SizeAnalyzer.PROGRESS_INTERVAL_MILLIS; now }).analyze(tmp.root.path) { frequent += it }.getOrThrow()
+        SizeAnalyzer(repo, clockMillis = { now += SizeAnalyzer.PROGRESS_INTERVAL_MILLIS; now }).analyze(tmp.root.path) { frequent += it }.onFailure { e -> throw e }
         assertTrue(frequent.size > reports.size)
     }
 

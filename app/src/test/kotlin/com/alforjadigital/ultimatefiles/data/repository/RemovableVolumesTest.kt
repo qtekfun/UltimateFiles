@@ -56,7 +56,7 @@ class RemovableVolumesTest {
         val (internal, present, missing) = repo.volumes()
 
         assertTrue(internal.totalBytes!! > 0)
-        assertTrue(internal.freeBytes!! in 0..internal.totalBytes!!)
+        assertTrue(internal.freeBytes!! in 0..internal.totalBytes)
         assertTrue(present.totalBytes!! > 0)
         assertNull("a folder that does not exist has no size", missing.totalBytes)
         assertNull(missing.freeBytes)

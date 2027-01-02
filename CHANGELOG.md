@@ -4,6 +4,17 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+## [0.13.8] - 2026-12-31
+
+### Changed
+- The app targets Android 16, as Google Play asks of new apps.
+- About no longer links to the source code.
+
+## [0.13.7] - 2026-12-30
+
+### Changed
+- Built, signed and published from the project's own server.
+
 ## [0.13.6] - 2026-12-29
 
 ### Changed

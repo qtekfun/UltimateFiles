@@ -60,7 +60,7 @@ fun CheckNotice(ok: Boolean, message: Int, action: Int, onAction: () -> Unit) {
 @Composable
 fun PermissionRow(title: Int, granted: Boolean, onAction: () -> Unit) {
     ListItem(
-        headlineContent = { Text(stringResource(title)) },
+        content = { Text(stringResource(title)) },
         supportingContent = {
             Text(stringResource(if (granted) R.string.permission_granted else R.string.permission_not_granted))
         },

@@ -1,15 +1,16 @@
 package com.alforjadigital.ultimatefiles.data.network
 
-import net.schmizz.sshj.AndroidConfig
-import net.schmizz.sshj.DefaultConfig
-import net.schmizz.sshj.SSHClient
-import net.schmizz.sshj.common.Buffer
-import net.schmizz.sshj.userauth.password.PasswordUtils
-import net.schmizz.sshj.transport.verification.HostKeyVerifier
+import com.alforjadigital.ultimatefiles.core.closeQuietly
 import java.io.IOException
 import java.security.MessageDigest
 import java.security.PublicKey
 import java.util.Base64
+import net.schmizz.sshj.AndroidConfig
+import net.schmizz.sshj.DefaultConfig
+import net.schmizz.sshj.SSHClient
+import net.schmizz.sshj.common.Buffer
+import net.schmizz.sshj.transport.verification.HostKeyVerifier
+import net.schmizz.sshj.userauth.password.PasswordUtils
 
 /** The server's host key is not one the user has trusted yet; [fingerprint] is what they are asked to confirm. */
 class UntrustedHostKeyException(val fingerprint: String, val keyType: String) :
@@ -53,7 +54,7 @@ class SshConnector(private val newClient: () -> SSHClient = { SSHClient(AndroidC
             }
             return ssh
         } catch (e: IOException) {
-            runCatching { ssh.close() }
+            ssh.closeQuietly()
             val (fingerprint, type) = seen ?: throw e
             if (pinnedFingerprint == null) throw UntrustedHostKeyException(fingerprint, type)
             if (fingerprint != pinnedFingerprint) throw HostKeyChangedException(pinnedFingerprint, fingerprint)
