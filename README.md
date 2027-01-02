@@ -6,8 +6,15 @@
 
 **A free, dual-panel file manager for Android, built for huge files and for moving things to your own cloud.**
 
+[![CI](https://github.com/alforjadigital/UltimateFiles/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateFiles/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateFiles?sort=semver)](https://github.com/alforjadigital/UltimateFiles/releases/latest)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateFiles/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateFiles"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="A folder of large video files with thumbnails and sizes" width="30%">&nbsp;
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The actions for a file: open with, copy, cut, compress to ZIP, rename, delete, properties" width="30%">&nbsp;
@@ -136,7 +143,7 @@ extra battery manager of their own; if copies still stop, look for UltimateFiles
 
 ## Install
 
-- **Releases:** download the signed APK from [alforjadigital.com](https://alforjadigital.com).
+- **Releases:** download the signed APK from [GitHub Releases](https://github.com/alforjadigital/UltimateFiles/releases/latest).
   Releases are signed with the project key; check the certificate with
   `apksigner verify --print-certs UltimateFiles-X.Y.Z.apk`.
 - **F-Droid:** the build recipe lives in [`fdroid/`](fdroid) and is being submitted. See [docs/FDROID.md](docs/FDROID.md).
