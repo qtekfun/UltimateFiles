@@ -169,7 +169,7 @@ substitute for a real test on a device.
   notes taken from `CHANGELOG.md`; it fails without the `UF_*` secrets).
   How to sign and publish: [RELEASING.md](RELEASING.md).
 - `reproducible.yml`: every week and by hand, builds the release twice from different directories and compares the APKs.
-- Renovate: libraries, Gradle and the actions and tools of the CI, weekly.
+- Dependabot: libraries, Gradle and the actions of the CI, weekly.
 - Versioning: `appVersion` in `gradle.properties`; `versionCode` is derived from it.
 
 ## Name and package
