@@ -4,6 +4,9 @@ All notable changes. Versions follow [SemVer](https://semver.org/); the notes of
 
 ## [Unreleased]
 
+### Added
+- A link to the source code, in Settings. The code is public again.
+
 ## [0.13.8] - 2026-12-31
 
 ### Changed
